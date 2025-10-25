@@ -1,16 +1,53 @@
-/*
-  # 添加农机租赁设备数据
+-- 删除现有的 machinery 表（如果存在）
+DROP TABLE IF EXISTS machinery CASCADE;
 
-  添加拖拉机、收割机、播种机等设备信息
-*/
+-- 重新创建 machinery 表
+CREATE TABLE machinery (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  category text NOT NULL CHECK (category IN ('tillage', 'planting', 'harvesting', 'irrigation')),
+  name text NOT NULL,
+  model text NOT NULL,
+  description text,
+  daily_rate decimal(10,2) NOT NULL,
+  monthly_rate decimal(10,2),
+  location text NOT NULL,
+  current_location text,
+  delivery_locations text[] DEFAULT '{}',
+  available_from date DEFAULT CURRENT_DATE,
+  available_to date,
+  image_url text,
+  requires_operator boolean DEFAULT false,
+  operator_rate decimal(10,2) DEFAULT 0,
+  available_quantity integer DEFAULT 1,
+  condition text DEFAULT 'good' CHECK (condition IN ('new', 'excellent', 'good', 'fair')),
+  features text[] DEFAULT '{}',
+  specifications jsonb DEFAULT '{}',
+  owner_id uuid REFERENCES users(id),
+  created_at timestamptz DEFAULT now()
+);
 
--- 插入农机租赁设备数据
+-- 启用行级安全
+ALTER TABLE machinery ENABLE ROW LEVEL SECURITY;
+
+-- 创建访问策略
+CREATE POLICY "Anyone can view machinery"
+  ON machinery FOR SELECT
+  TO authenticated
+  USING (true);
+
+CREATE POLICY "Owners can manage their machinery"
+  ON machinery FOR ALL
+  TO authenticated
+  USING (auth.uid() = owner_id)
+  WITH CHECK (auth.uid() = owner_id);
+
+-- 插入农机设备数据
 INSERT INTO machinery (
   category, name, model, description, daily_rate, monthly_rate,
   location, current_location, delivery_locations,
   available_from, available_to, image_url,
   requires_operator, operator_rate, available_quantity,
-  condition, features, specifications
+  condition, features, specifications, owner_id
 ) VALUES
   -- 耕作机械
   (
@@ -22,7 +59,8 @@ INSERT INTO machinery (
     'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/machinery/tractor.jpg',
     true, 200.00, 3, 'excellent',
     ARRAY['四驱', '动力强', '省油'],
-    '{"马力": "180hp", "驱动": "4WD"}'::jsonb
+    '{"马力": "180hp", "驱动": "4WD", "油耗": "25L/h", "重量": "6500kg"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
   (
     'tillage', '旋耕机', 'XG-200',
@@ -32,8 +70,9 @@ INSERT INTO machinery (
     CURRENT_DATE, CURRENT_DATE + INTERVAL '1 year',
     'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/machinery/yang.png',
     false, 0, 5, 'good',
-    ARRAY['效率高', '耕深可调', '坚固'],
-    '{"宽度": "2.0m", "耕深": "15-25cm"}'::jsonb
+    ARRAY['效率高', '耕深可调', '坚固耐用'],
+    '{"宽度": "2.0m", "耕深": "15-25cm", "刀片数": "48", "配套动力": "80-100hp"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
 
   -- 播种机械
@@ -45,8 +84,9 @@ INSERT INTO machinery (
     CURRENT_DATE, CURRENT_DATE + INTERVAL '1 year',
     'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/machinery/bo.png',
     true, 150.00, 4, 'excellent',
-    ARRAY['精密', '施肥一体', '行距可调'],
-    '{"行数": "6行", "行距": "40-70cm"}'::jsonb
+    ARRAY['精密播种', '施肥一体', '行距可调'],
+    '{"行数": "6行", "行距": "40-70cm", "播种深度": "3-8cm", "作业效率": "1-1.5ha/h"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
   (
     'planting', '水稻插秧机', 'CY-8',
@@ -57,7 +97,8 @@ INSERT INTO machinery (
     'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/machinery/yang.png',
     true, 180.00, 2, 'new',
     ARRAY['乘坐操作', '效率高', '插秧均匀'],
-    '{"行数": "8行", "行距": "30cm"}'::jsonb
+    '{"行数": "8行", "行距": "30cm", "插秧深度": "1-3cm", "作业效率": "0.3-0.5ha/h"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
 
   -- 收获机械
@@ -70,7 +111,8 @@ INSERT INTO machinery (
     'https://images.pexels.com/photos/1595108/pexels-photo-1595108.jpeg',
     true, 300.00, 2, 'excellent',
     ARRAY['收割清选', '效率高', 'GPS导航'],
-    '{"割幅": "3.0m", "粮仓": "5500L"}'::jsonb
+    '{"割幅": "3.0m", "粮仓": "5500L", "总损失率": "≤1.5%", "作业效率": "1-1.5ha/h"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
   (
     'harvesting', '玉米收割机', 'YM-4',
@@ -80,8 +122,9 @@ INSERT INTO machinery (
     CURRENT_DATE, CURRENT_DATE + INTERVAL '6 months',
     'https://images.pexels.com/photos/163752/harvest-grain-combine-arable-farming-163752.jpeg',
     true, 280.00, 3, 'good',
-    ARRAY['剥皮清选', '秸秆粉碎', '适应强'],
-    '{"行数": "4行", "粮仓": "4000L"}'::jsonb
+    ARRAY['剥皮清选', '秸秆粉碎', '适应性强'],
+    '{"行数": "4行", "粮仓": "4000L", "剥净率": "≥95%", "作业效率": "0.8-1.2ha/h"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
 
   -- 灌溉设备
@@ -94,7 +137,8 @@ INSERT INTO machinery (
     'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/machinery/ji.png',
     false, 0, 6, 'excellent',
     ARRAY['自动卷盘', '节水', '覆盖广'],
-    '{"宽度": "20-30m", "流量": "15-30m³/h"}'::jsonb
+    '{"喷灌宽度": "20-30m", "流量": "15-30m³/h", "控制面积": "5-8ha", "喷灌均匀度": "≥85%"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   ),
   (
     'irrigation', '移动水泵', 'SB-8',
@@ -104,6 +148,16 @@ INSERT INTO machinery (
     CURRENT_DATE, CURRENT_DATE + INTERVAL '1 year',
     'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/machinery/beng.png',
     false, 0, 8, 'good',
-    ARRAY['动力强', '移动便', '省油'],
-    '{"功率": "15hp", "流量": "100m³/h"}'::jsonb
+    ARRAY['动力强劲', '移动便捷', '省油耐用'],
+    '{"功率": "15hp", "流量": "100m³/h", "扬程": "30m", "吸程": "8m"}'::jsonb,
+    (SELECT id FROM users LIMIT 1)
   );
+
+-- 创建索引优化查询性能
+CREATE INDEX IF NOT EXISTS idx_machinery_category ON machinery(category);
+CREATE INDEX IF NOT EXISTS idx_machinery_location ON machinery(location);
+CREATE INDEX IF NOT EXISTS idx_machinery_condition ON machinery(condition);
+CREATE INDEX IF NOT EXISTS idx_machinery_owner ON machinery(owner_id);
+
+-- 验证数据插入成功
+SELECT '农机租赁表创建成功！设备数量：' || COUNT(*)::text FROM machinery;
