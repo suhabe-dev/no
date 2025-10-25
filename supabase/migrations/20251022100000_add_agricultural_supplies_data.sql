@@ -1,10 +1,37 @@
-/*
-  # 添加农资供应产品数据
+-- 重新创建 agricultural_supplies 表
+CREATE TABLE agricultural_supplies (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  category text NOT NULL CHECK (category IN ('seeds', 'fertilizer', 'pesticide', 'tools')),
+  name text NOT NULL,
+  description text,
+  specifications text,
+  price decimal(10,2) NOT NULL,
+  supplier text NOT NULL,
+  supplier_contact text,
+  image_url text,
+  purchase_link text,
+  usage_instructions text,
+  
+  -- 新增字段（前端需要的）
+  brand text,
+  selling_points text[] DEFAULT '{}',
+  stock_quantity integer DEFAULT 0,
+  unit text DEFAULT '件',
+  rating numeric(3,1) DEFAULT 4.5,
+  
+  created_at timestamptz DEFAULT now()
+);
 
-  添加种子、化肥、农药、农具等产品信息
-*/
+-- 启用行级安全
+ALTER TABLE agricultural_supplies ENABLE ROW LEVEL SECURITY;
 
--- 插入农资供应产品数据
+-- 创建访问策略
+CREATE POLICY "Anyone can view agricultural supplies"
+  ON agricultural_supplies FOR SELECT
+  TO authenticated
+  USING (true);
+
+-- 插入完整的农资产品数据
 INSERT INTO agricultural_supplies (
   category, name, description, specifications, price,
   supplier, supplier_contact, image_url, purchase_link,
@@ -81,3 +108,11 @@ INSERT INTO agricultural_supplies (
     '适合修剪直径2cm以内枝条', '修剪王',
     ARRAY['省力', '锋利', '防滑'], 3000, '把', 4.8
   );
+
+-- 创建索引优化查询性能
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_category ON agricultural_supplies(category);
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_brand ON agricultural_supplies(brand);
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_rating ON agricultural_supplies(rating);
+
+-- 验证数据插入成功
+SELECT '农资供应表创建成功！数据条数：' || COUNT(*)::text FROM agricultural_supplies;
