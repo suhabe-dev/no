@@ -1,7 +1,7 @@
 -- 删除现有的 agricultural_supplies 表（如果存在）
 DROP TABLE IF EXISTS agricultural_supplies CASCADE;
 
--- 重新创建 agricultural_supplies 表
+-- 重新创建完整的 agricultural_supplies 表
 CREATE TABLE agricultural_supplies (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   category text NOT NULL CHECK (category IN ('seeds', 'fertilizer', 'pesticide', 'tools')),
@@ -34,7 +34,7 @@ CREATE POLICY "Anyone can view agricultural supplies"
   TO authenticated
   USING (true);
 
--- 插入完整的农资产品数据
+-- 插入完整的农资产品数据（包含所有字段）
 INSERT INTO agricultural_supplies (
   category, name, description, specifications, price,
   supplier, supplier_contact, image_url, purchase_link,
@@ -116,6 +116,7 @@ INSERT INTO agricultural_supplies (
 CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_category ON agricultural_supplies(category);
 CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_brand ON agricultural_supplies(brand);
 CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_rating ON agricultural_supplies(rating);
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_price ON agricultural_supplies(price);
 
 -- 验证数据插入成功
 SELECT '农资供应表创建成功！数据条数：' || COUNT(*)::text FROM agricultural_supplies;
