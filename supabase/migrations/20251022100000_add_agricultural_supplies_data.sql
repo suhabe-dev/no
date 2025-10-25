@@ -1,3 +1,6 @@
+-- 删除现有的 agricultural_supplies 表（如果存在）
+DROP TABLE IF EXISTS agricultural_supplies CASCADE;
+
 -- 重新创建 agricultural_supplies 表
 CREATE TABLE agricultural_supplies (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
