@@ -1,9 +1,9 @@
 /*
-  # Add Shopping Cart System
-  创建购物车系统，支持用户管理购物车商品
+  # Add Shopping Cart System - 清理版
+  只创建 shopping_cart 表，因为 agricultural_supplies 表已包含所有字段
 */
 
--- 创建 shopping_cart 表
+-- Create shopping_cart table
 CREATE TABLE IF NOT EXISTS shopping_cart (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid REFERENCES users(id) NOT NULL,
@@ -13,10 +13,8 @@ CREATE TABLE IF NOT EXISTS shopping_cart (
   UNIQUE(user_id, product_id)
 );
 
--- 启用行级安全
 ALTER TABLE shopping_cart ENABLE ROW LEVEL SECURITY;
 
--- 创建访问策略
 CREATE POLICY "Users can view own cart items"
   ON shopping_cart FOR SELECT
   TO authenticated
@@ -38,9 +36,6 @@ CREATE POLICY "Users can delete own cart items"
   TO authenticated
   USING (auth.uid() = user_id);
 
--- 创建索引优化查询性能
+-- Create index for better performance
 CREATE INDEX IF NOT EXISTS idx_shopping_cart_user ON shopping_cart(user_id);
 CREATE INDEX IF NOT EXISTS idx_shopping_cart_product ON shopping_cart(product_id);
-
--- 验证表创建成功
-SELECT '✅ 购物车表创建成功！' as result;
