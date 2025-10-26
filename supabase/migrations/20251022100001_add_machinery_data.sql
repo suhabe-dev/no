@@ -1,6 +1,3 @@
--- 删除现有的 machinery 表（如果存在）
-DROP TABLE IF EXISTS machinery CASCADE;
-
 -- 重新创建 machinery 表
 CREATE TABLE machinery (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
