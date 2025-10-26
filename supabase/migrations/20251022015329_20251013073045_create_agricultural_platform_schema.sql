@@ -1,128 +1,26 @@
 /*
-  # Agricultural Platform Database Schema
+  # 农租惠平台统一数据库迁移
 
-  ## Overview
-  Complete database schema for the 农租惠 (Agricultural Services Platform) with six main modules.
+  ## 概述
+  完整的数据库架构，包含所有模块：用户管理、农资供应、农机租赁、维护服务、处方农业、病虫害预警、农产品销售、购物车
 
-  ## New Tables
-  
-  ### 1. users
-  - `id` (uuid, primary key) - User unique identifier
-  - `email` (text, unique) - User email for authentication
-  - `full_name` (text) - User's full name
-  - `phone` (text) - Contact phone number
-  - `user_type` (text) - Type: farmer, buyer, service_provider
-  - `location` (text) - User location
-  - `created_at` (timestamptz) - Account creation timestamp
-  
-  ### 2. agricultural_supplies
-  - `id` (uuid, primary key) - Product identifier
-  - `category` (text) - Category: seeds, fertilizer, pesticide, tools
-  - `name` (text) - Product name
-  - `description` (text) - Product description
-  - `specifications` (text) - Product specifications
-  - `price` (decimal) - Product price
-  - `supplier` (text) - Supplier name
-  - `supplier_contact` (text) - Supplier contact info
-  - `image_url` (text) - Product image URL
-  - `purchase_link` (text) - External purchase link
-  - `usage_instructions` (text) - Usage instructions
-  - `created_at` (timestamptz) - Record creation time
-  
-  ### 3. machinery
-  - `id` (uuid, primary key) - Machinery identifier
-  - `category` (text) - Type: tillage, planting, harvesting, irrigation
-  - `name` (text) - Machinery name
-  - `model` (text) - Model number
-  - `description` (text) - Machinery description
-  - `daily_rate` (decimal) - Daily rental rate
-  - `location` (text) - Equipment location
-  - `available_from` (date) - Available start date
-  - `available_to` (date) - Available end date
-  - `image_url` (text) - Equipment image
-  - `requires_operator` (boolean) - Operator availability
-  - `operator_rate` (decimal) - Operator daily rate
-  - `owner_id` (uuid) - Reference to users
-  - `created_at` (timestamptz) - Record creation time
-  
-  ### 4. machinery_rentals
-  - `id` (uuid, primary key) - Rental record identifier
-  - `machinery_id` (uuid) - Reference to machinery
-  - `renter_id` (uuid) - Reference to users
-  - `start_date` (date) - Rental start date
-  - `end_date` (date) - Rental end date
-  - `with_operator` (boolean) - Operator included
-  - `total_cost` (decimal) - Total rental cost
-  - `status` (text) - Status: pending, confirmed, completed, cancelled
-  - `created_at` (timestamptz) - Booking creation time
-  
-  ### 5. maintenance_services
-  - `id` (uuid, primary key) - Service identifier
-  - `service_type` (text) - Type: routine, repair, parts_replacement
-  - `name` (text) - Service name
-  - `description` (text) - Service description
-  - `price` (decimal) - Service price
-  - `duration_hours` (integer) - Estimated duration
-  - `created_at` (timestamptz) - Record creation time
-  
-  ### 6. maintenance_bookings
-  - `id` (uuid, primary key) - Booking identifier
-  - `user_id` (uuid) - Reference to users
-  - `service_id` (uuid) - Reference to maintenance_services
-  - `scheduled_date` (date) - Service date
-  - `scheduled_time` (text) - Service time slot
-  - `machinery_info` (text) - Machinery information
-  - `issue_description` (text) - Problem description
-  - `issue_images` (text[]) - Array of image URLs
-  - `status` (text) - Status: pending, confirmed, in_progress, completed
-  - `created_at` (timestamptz) - Booking creation time
-  
-  ### 7. farming_prescriptions
-  - `id` (uuid, primary key) - Prescription identifier
-  - `user_id` (uuid) - Reference to users
-  - `crop_type` (text) - Type of crop
-  - `field_area` (decimal) - Field area in hectares
-  - `soil_type` (text) - Soil type
-  - `planting_history` (text) - Previous planting history
-  - `fertilizer_plan` (jsonb) - Fertilization recommendations
-  - `irrigation_plan` (jsonb) - Irrigation recommendations
-  - `rotation_suggestions` (text) - Crop rotation suggestions
-  - `created_at` (timestamptz) - Prescription creation time
-  
-  ### 8. pest_warnings
-  - `id` (uuid, primary key) - Warning identifier
-  - `location` (text) - Geographic location
-  - `crop_type` (text) - Affected crop type
-  - `pest_type` (text) - Pest or disease type
-  - `risk_level` (text) - Risk level: low, medium, high
-  - `prevention_measures` (text) - Prevention recommendations
-  - `valid_from` (date) - Warning start date
-  - `valid_to` (date) - Warning end date
-  - `created_at` (timestamptz) - Warning creation time
-  
-  ### 9. agricultural_products
-  - `id` (uuid, primary key) - Product identifier
-  - `seller_id` (uuid) - Reference to users
-  - `product_name` (text) - Product name
-  - `category` (text) - Product category
-  - `specifications` (text) - Product specifications
-  - `quantity` (decimal) - Available quantity
-  - `unit` (text) - Unit of measurement
-  - `price` (decimal) - Price per unit
-  - `location` (text) - Product location
-  - `images` (text[]) - Product images array
-  - `description` (text) - Product description
-  - `quality_report_url` (text) - Quality report link
-  - `traceability_info` (text) - Product traceability info
-  - `sale_type` (text) - Type: retail, processing, wholesale
-  - `status` (text) - Status: available, sold, reserved
-  - `created_at` (timestamptz) - Listing creation time
-
-  ## Security
-  Enable RLS on all tables and create appropriate policies for authenticated users.
+  ## 包含的表
+  1. users - 用户表
+  2. agricultural_supplies - 农资供应表
+  3. shopping_cart - 购物车表
+  4. machinery - 农机表
+  5. machinery_rentals - 农机租赁表
+  6. maintenance_services - 维护服务表
+  7. maintenance_bookings - 维护预约表
+  8. farming_prescriptions - 处方农业表
+  9. pest_warnings - 病虫害预警表
+  10. agricultural_products - 农产品销售表
 */
 
--- Create users table
+-- 启用扩展
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- 创建用户表
 CREATE TABLE IF NOT EXISTS users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email text UNIQUE NOT NULL,
@@ -133,25 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE users ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view all profiles"
-  ON users FOR SELECT
-  TO authenticated
-  USING (true);
-
-CREATE POLICY "Users can update own profile"
-  ON users FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = id)
-  WITH CHECK (auth.uid() = id);
-
-CREATE POLICY "Users can insert own profile"
-  ON users FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = id);
-
--- Create agricultural_supplies table
+-- 统一农资供应表（包含所有前端需要的字段）
 CREATE TABLE IF NOT EXISTS agricultural_supplies (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   category text NOT NULL CHECK (category IN ('seeds', 'fertilizer', 'pesticide', 'tools')),
@@ -164,17 +44,28 @@ CREATE TABLE IF NOT EXISTS agricultural_supplies (
   image_url text,
   purchase_link text,
   usage_instructions text,
+  
+  -- 前端需要的字段
+  brand text,
+  selling_points text[] DEFAULT '{}',
+  stock_quantity integer DEFAULT 0,
+  unit text DEFAULT '件',
+  rating numeric(3,1) DEFAULT 4.5,
+  
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE agricultural_supplies ENABLE ROW LEVEL SECURITY;
+-- 创建购物车表
+CREATE TABLE IF NOT EXISTS shopping_cart (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid REFERENCES users(id) NOT NULL,
+  product_id uuid REFERENCES agricultural_supplies(id) NOT NULL,
+  quantity integer DEFAULT 1 CHECK (quantity > 0),
+  added_at timestamptz DEFAULT now(),
+  UNIQUE(user_id, product_id)
+);
 
-CREATE POLICY "Anyone can view agricultural supplies"
-  ON agricultural_supplies FOR SELECT
-  TO authenticated
-  USING (true);
-
--- Create machinery table
+-- 农机表
 CREATE TABLE IF NOT EXISTS machinery (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   category text NOT NULL CHECK (category IN ('tillage', 'planting', 'harvesting', 'irrigation')),
@@ -192,20 +83,7 @@ CREATE TABLE IF NOT EXISTS machinery (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE machinery ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Anyone can view machinery"
-  ON machinery FOR SELECT
-  TO authenticated
-  USING (true);
-
-CREATE POLICY "Owners can manage their machinery"
-  ON machinery FOR ALL
-  TO authenticated
-  USING (auth.uid() = owner_id)
-  WITH CHECK (auth.uid() = owner_id);
-
--- Create machinery_rentals table
+-- 农机租赁表
 CREATE TABLE IF NOT EXISTS machinery_rentals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   machinery_id uuid REFERENCES machinery(id) NOT NULL,
@@ -218,19 +96,7 @@ CREATE TABLE IF NOT EXISTS machinery_rentals (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE machinery_rentals ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view their rentals"
-  ON machinery_rentals FOR SELECT
-  TO authenticated
-  USING (auth.uid() = renter_id);
-
-CREATE POLICY "Users can create rentals"
-  ON machinery_rentals FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = renter_id);
-
--- Create maintenance_services table
+-- 维护服务表
 CREATE TABLE IF NOT EXISTS maintenance_services (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   service_type text NOT NULL CHECK (service_type IN ('routine', 'repair', 'parts_replacement')),
@@ -241,14 +107,7 @@ CREATE TABLE IF NOT EXISTS maintenance_services (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE maintenance_services ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Anyone can view maintenance services"
-  ON maintenance_services FOR SELECT
-  TO authenticated
-  USING (true);
-
--- Create maintenance_bookings table
+-- 维护预约表
 CREATE TABLE IF NOT EXISTS maintenance_bookings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid REFERENCES users(id) NOT NULL,
@@ -262,19 +121,7 @@ CREATE TABLE IF NOT EXISTS maintenance_bookings (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE maintenance_bookings ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view their bookings"
-  ON maintenance_bookings FOR SELECT
-  TO authenticated
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can create bookings"
-  ON maintenance_bookings FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
--- Create farming_prescriptions table
+-- 处方农业表
 CREATE TABLE IF NOT EXISTS farming_prescriptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid REFERENCES users(id) NOT NULL,
@@ -288,19 +135,7 @@ CREATE TABLE IF NOT EXISTS farming_prescriptions (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE farming_prescriptions ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view their prescriptions"
-  ON farming_prescriptions FOR SELECT
-  TO authenticated
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can create prescriptions"
-  ON farming_prescriptions FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
--- Create pest_warnings table
+-- 病虫害预警表
 CREATE TABLE IF NOT EXISTS pest_warnings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   location text NOT NULL,
@@ -313,14 +148,7 @@ CREATE TABLE IF NOT EXISTS pest_warnings (
   created_at timestamptz DEFAULT now()
 );
 
-ALTER TABLE pest_warnings ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Anyone can view pest warnings"
-  ON pest_warnings FOR SELECT
-  TO authenticated
-  USING (true);
-
--- Create agricultural_products table
+-- 农产品销售表
 CREATE TABLE IF NOT EXISTS agricultural_products (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   seller_id uuid REFERENCES users(id) NOT NULL,
@@ -340,23 +168,194 @@ CREATE TABLE IF NOT EXISTS agricultural_products (
   created_at timestamptz DEFAULT now()
 );
 
+-- 启用行级安全策略
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE agricultural_supplies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE shopping_cart ENABLE ROW LEVEL SECURITY;
+ALTER TABLE machinery ENABLE ROW LEVEL SECURITY;
+ALTER TABLE machinery_rentals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maintenance_services ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maintenance_bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE farming_prescriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pest_warnings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agricultural_products ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Anyone can view available products"
-  ON agricultural_products FOR SELECT
-  TO authenticated
-  USING (true);
+-- 用户表策略
+CREATE POLICY "用户可查看所有资料" ON users FOR SELECT TO authenticated USING (true);
+CREATE POLICY "用户可更新自己资料" ON users FOR UPDATE TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
+CREATE POLICY "用户可创建自己资料" ON users FOR INSERT TO authenticated WITH CHECK (auth.uid() = id);
 
-CREATE POLICY "Sellers can manage their products"
-  ON agricultural_products FOR ALL
-  TO authenticated
-  USING (auth.uid() = seller_id)
-  WITH CHECK (auth.uid() = seller_id);
+-- 农资供应表策略
+CREATE POLICY "任何人可查看农资产品" ON agricultural_supplies FOR SELECT TO authenticated USING (true);
 
--- Create indexes for better performance
+-- 购物车表策略
+CREATE POLICY "用户可查看自己购物车" ON shopping_cart FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "用户可添加到自己购物车" ON shopping_cart FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "用户可更新自己购物车" ON shopping_cart FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "用户可删除自己购物车" ON shopping_cart FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
+-- 农机表策略
+CREATE POLICY "任何人可查看农机" ON machinery FOR SELECT TO authenticated USING (true);
+CREATE POLICY "机主可管理自己农机" ON machinery FOR ALL TO authenticated USING (auth.uid() = owner_id) WITH CHECK (auth.uid() = owner_id);
+
+-- 农机租赁表策略
+CREATE POLICY "用户可查看自己租赁" ON machinery_rentals FOR SELECT TO authenticated USING (auth.uid() = renter_id);
+CREATE POLICY "用户可创建租赁" ON machinery_rentals FOR INSERT TO authenticated WITH CHECK (auth.uid() = renter_id);
+
+-- 维护服务表策略
+CREATE POLICY "任何人可查看维护服务" ON maintenance_services FOR SELECT TO authenticated USING (true);
+
+-- 维护预约表策略
+CREATE POLICY "用户可查看自己预约" ON maintenance_bookings FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "用户可创建预约" ON maintenance_bookings FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+
+-- 处方农业表策略
+CREATE POLICY "用户可查看自己处方" ON farming_prescriptions FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "用户可创建处方" ON farming_prescriptions FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+
+-- 病虫害预警表策略
+CREATE POLICY "任何人可查看病虫害预警" ON pest_warnings FOR SELECT TO authenticated USING (true);
+
+-- 农产品销售表策略
+CREATE POLICY "任何人可查看农产品" ON agricultural_products FOR SELECT TO authenticated USING (true);
+CREATE POLICY "卖家可管理自己产品" ON agricultural_products FOR ALL TO authenticated USING (auth.uid() = seller_id) WITH CHECK (auth.uid() = seller_id);
+
+-- 创建索引优化性能
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_category ON agricultural_supplies(category);
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_brand ON agricultural_supplies(brand);
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_rating ON agricultural_supplies(rating);
+CREATE INDEX IF NOT EXISTS idx_agricultural_supplies_price ON agricultural_supplies(price);
+
+CREATE INDEX IF NOT EXISTS idx_shopping_cart_user ON shopping_cart(user_id);
+CREATE INDEX IF NOT EXISTS idx_shopping_cart_product ON shopping_cart(product_id);
+
 CREATE INDEX IF NOT EXISTS idx_machinery_location ON machinery(location);
 CREATE INDEX IF NOT EXISTS idx_machinery_category ON machinery(category);
 CREATE INDEX IF NOT EXISTS idx_supplies_category ON agricultural_supplies(category);
 CREATE INDEX IF NOT EXISTS idx_products_category ON agricultural_products(category);
 CREATE INDEX IF NOT EXISTS idx_products_seller ON agricultural_products(seller_id);
 CREATE INDEX IF NOT EXISTS idx_pest_warnings_location ON pest_warnings(location);
+
+-- 插入示例数据 - 农资供应
+INSERT INTO agricultural_supplies (
+  category, name, description, specifications, price,
+  supplier, supplier_contact, image_url, purchase_link,
+  usage_instructions, brand, selling_points, stock_quantity, unit, rating
+) VALUES
+  -- 种子类
+  (
+    'seeds', '东北玉米种子', '高产抗病优质玉米种子',
+    '500g/袋', 45.00, '东北种业', '400-123-4567',
+    'https://images.pexels.com/photos/547263/pexels-photo-547263.jpeg',
+    'https://example.com/product1',
+    '播种前浸种12小时，播种深度3-5cm', '丰收王',
+    ARRAY['高产', '抗病', '适应性广'], 5000, '袋', 4.8
+  ),
+  (
+    'seeds', '优质水稻种子', '优质高产水稻品种',
+    '1kg/袋', 68.00, '江南种业', '400-234-5678',
+    'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/agricultural_supplies/dao.png',
+    'https://example.com/product2',
+    '育秧温度25-30°C，移栽株行距20×30cm', '稻香源',
+    ARRAY['米质优', '产量高', '抗倒伏'], 3000, '袋', 4.7
+  ),
+
+  -- 化肥类
+  (
+    'fertilizer', '复合肥-氮磷钾', '通用型复合肥',
+    '40kg/袋, NPK: 15-15-15', 120.00, '中化农业', '400-345-6789',
+    'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/agricultural_supplies/feiliao1.png',
+    'https://example.com/product3',
+    '基肥每亩40-50kg，追肥每亩20-30kg', '中化',
+    ARRAY['养分均衡', '速效', '提产'], 10000, '袋', 4.9
+  ),
+  (
+    'fertilizer', '有机生物肥', '纯有机肥料，改良土壤',
+    '25kg/袋', 85.00, '绿洲农业', '400-456-7890',
+    'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/agricultural_supplies/f6.png',
+    'https://example.com/product4',
+    '作基肥，每亩100-150kg，翻耕入土', '沃土源',
+    ARRAY['纯有机', '改良土壤', '提质'], 8000, '袋', 4.8
+  ),
+
+  -- 农药类
+  (
+    'pesticide', '高效杀虫剂', '广谱杀虫剂',
+    '500ml/瓶', 38.00, '绿保科技', '400-567-8901',
+    'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/agricultural_supplies/n4.png',
+    'https://example.com/product5',
+    '稀释1000-1500倍喷雾，7-10天一次', '虫克星',
+    ARRAY['广谱', '低毒', '持效长'], 6000, '瓶', 4.6
+  ),
+  (
+    'pesticide', '植物杀菌剂', '预防和治疗植物病害',
+    '1kg/袋', 65.00, '安全植保', '400-678-9012',
+    'https://rrmtfpmartoebwifxvgb.supabase.co/storage/v1/object/public/nongzuhui/agricultural_supplies/n3.png',
+    'https://example.com/product6',
+    '稀释800-1000倍喷雾，发病前使用', '菌克威',
+    ARRAY['内吸', '保护治疗', '安全'], 4000, '袋', 4.7
+  ),
+
+  -- 农具类
+  (
+    'tools', '不锈钢锄头', '高强度不锈钢',
+    '头宽20cm, 柄长120cm', 45.00, '农安工具', '400-789-0123',
+    'https://images.pexels.com/photos/1615785/pexels-photo-1615785.jpeg',
+    'https://example.com/product7',
+    '用于翻土、除草、开沟，使用后清洁', '农安',
+    ARRAY['不锈钢', '耐用', '人体工学'], 2000, '把', 4.5
+  ),
+  (
+    'tools', '多功能园艺剪', '专业修剪工具',
+    '刀刃5cm, 总长20cm', 78.00, '园艺大师', '400-890-1234',
+    'https://images.pexels.com/photos/755991/pexels-photo-755991.jpeg',
+    'https://example.com/product8',
+    '适合修剪直径2cm以内枝条', '修剪王',
+    ARRAY['省力', '锋利', '防滑'], 3000, '把', 4.8
+  )
+ON CONFLICT DO NOTHING;
+
+-- 插入示例数据 - 维护服务
+INSERT INTO maintenance_services (service_type, name, description, price, duration_hours) VALUES
+  ('routine', '常规保养', '更换机油、滤清器、检查各项功能', 200.00, 2),
+  ('repair', '发动机维修', '诊断和修复发动机故障', 500.00, 4),
+  ('parts_replacement', '零部件更换', '更换磨损的零部件', 300.00, 3)
+ON CONFLICT DO NOTHING;
+
+-- 插入示例数据 - 病虫害预警
+INSERT INTO pest_warnings (location, crop_type, pest_type, risk_level, prevention_measures, valid_from, valid_to) VALUES
+  ('华北地区', '玉米', '玉米螟', 'high', '及时清除田间杂草，使用杀虫剂防治', '2024-01-01', '2024-01-31'),
+  ('江南地区', '水稻', '稻飞虱', 'medium', '合理密植，保持田间通风透光', '2024-01-01', '2024-01-31')
+ON CONFLICT DO NOTHING;
+
+-- 验证迁移成功
+DO $$
+DECLARE
+  supplies_count integer;
+  services_count integer;
+  warnings_count integer;
+BEGIN
+  SELECT COUNT(*) INTO supplies_count FROM agricultural_supplies;
+  SELECT COUNT(*) INTO services_count FROM maintenance_services;
+  SELECT COUNT(*) INTO warnings_count FROM pest_warnings;
+  
+  RAISE NOTICE '=========================================';
+  RAISE NOTICE '农租惠平台数据库迁移完成！';
+  RAISE NOTICE '=========================================';
+  RAISE NOTICE '农资产品数量: %', supplies_count;
+  RAISE NOTICE '维护服务数量: %', services_count;
+  RAISE NOTICE '病虫害预警数量: %', warnings_count;
+  RAISE NOTICE '-----------------------------------------';
+  RAISE NOTICE '已创建表:';
+  RAISE NOTICE '- users (用户表)';
+  RAISE NOTICE '- agricultural_supplies (农资供应表)';
+  RAISE NOTICE '- shopping_cart (购物车表)';
+  RAISE NOTICE '- machinery (农机表)';
+  RAISE NOTICE '- machinery_rentals (农机租赁表)';
+  RAISE NOTICE '- maintenance_services (维护服务表)';
+  RAISE NOTICE '- maintenance_bookings (维护预约表)';
+  RAISE NOTICE '- farming_prescriptions (处方农业表)';
+  RAISE NOTICE '- pest_warnings (病虫害预警表)';
+  RAISE NOTICE '- agricultural_products (农产品销售表)';
+  RAISE NOTICE '=========================================';
+END $$;
