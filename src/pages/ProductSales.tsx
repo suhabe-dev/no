@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { ProductList } from '../components/ProductList';
 import { FarmerDashboard } from '../components/FarmerDashboard';
+import { PurchaseOrdersList } from '../components/PurchaseOrdersList';
+import { ClipboardList } from 'lucide-react';
 
 export function ProductSales() {
   const [viewMode, setViewMode] = useState<'buyer' | 'seller'>('buyer');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedMode, setSelectedMode] = useState('all');
+  const [showPurchaseOrders, setShowPurchaseOrders] = useState(false);
 
   const categories = [
     { id: 'all', label: '全部' },
@@ -109,7 +112,28 @@ export function ProductSales() {
           <ProductList selectedCategory={selectedCategory} selectedMode={selectedMode} />
         </div>
       ) : (
-        <FarmerDashboard />
+        <div>
+          <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-xl shadow-lg p-6 mb-6">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-bold text-white mb-2">农户管理中心</h2>
+                <p className="text-teal-50">管理您的产品和订单</p>
+              </div>
+              <button
+                onClick={() => setShowPurchaseOrders(true)}
+                className="bg-white text-teal-600 px-6 py-3 rounded-lg font-semibold hover:bg-teal-50 transition-colors shadow-lg flex items-center gap-2"
+              >
+                <ClipboardList className="h-5 w-5" />
+                我要接订单
+              </button>
+            </div>
+          </div>
+          <FarmerDashboard />
+        </div>
+      )}
+
+      {showPurchaseOrders && (
+        <PurchaseOrdersList onClose={() => setShowPurchaseOrders(false)} />
       )}
 
       <div className="text-center space-y-1 text-xs text-gray-500">
