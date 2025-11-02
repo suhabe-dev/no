@@ -50,7 +50,14 @@ export function ShoppingCart() {
         .eq('user_id', user!.id);
 
       if (error) throw error;
-      setCartItems(data || []);
+
+      const formattedData = (data || []).map((item: any) => ({
+        id: item.id,
+        quantity: item.quantity,
+        product: Array.isArray(item.product) ? item.product[0] : item.product
+      }));
+
+      setCartItems(formattedData);
     } catch (error) {
       console.error('Error fetching cart items:', error);
     } finally {
