@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { AlertTriangle, Upload, X, Loader } from 'lucide-react';
+import { AlertTriangle, Upload, X, Loader, Headphones } from 'lucide-react';
+import { TechnicalSupportContact } from './TechnicalSupportContact';
 
 interface RepairOrderFormProps {
   onOrderCreated: (orderId: string) => void;
@@ -10,6 +11,7 @@ interface RepairOrderFormProps {
 export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [showTechnicalSupport, setShowTechnicalSupport] = useState(false);
   const [formData, setFormData] = useState({
     machineryType: '',
     faultDescription: '',
@@ -242,6 +244,28 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
           </div>
         </div>
 
+        <div className="bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-200 rounded-xl p-6 mb-4">
+          <div className="flex items-start gap-4">
+            <div className="bg-orange-600 p-3 rounded-full">
+              <Headphones className="h-6 w-6 text-white" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-bold text-gray-900 mb-2">遇到问题？立即获取帮助</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                如果您不确定如何描述故障，或需要专业建议，可以直接联系我们的技术人员
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowTechnicalSupport(true)}
+                className="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors shadow-md hover:shadow-lg flex items-center gap-2"
+              >
+                <Headphones className="h-5 w-5" />
+                立即连线技术人员
+              </button>
+            </div>
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={loading}
@@ -257,6 +281,10 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
           )}
         </button>
       </form>
+
+      {showTechnicalSupport && (
+        <TechnicalSupportContact onClose={() => setShowTechnicalSupport(false)} />
+      )}
     </div>
   );
 }
