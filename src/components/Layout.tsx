@@ -69,8 +69,8 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
                   onClick={() => onNavigate('cart')}
                   className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
                 >
-                  <ShoppingCart className="h-5 w-5" />
-                  <span className="ml-2 text-sm font-medium">购物车</span>
+                  <User className="h-5 w-5" />
+                  <span className="ml-2 text-sm font-medium">我的</span>
                 </button>
               )}
               {user ? (

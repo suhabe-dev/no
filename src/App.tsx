@@ -9,7 +9,7 @@ import { MachineryMaintenance } from './pages/MachineryMaintenance';
 import { PrescriptionFarming } from './pages/PrescriptionFarming';
 import { PestControl } from './pages/PestControl';
 import { ProductSales } from './pages/ProductSales';
-import { ShoppingCart } from './pages/ShoppingCart';
+import { MyCenter } from './pages/MyCenter';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -33,7 +33,7 @@ function App() {
       case 'sales':
         return <ProductSales />;
       case 'cart':
-        return <ShoppingCart />;
+        return <MyCenter />;
       default:
         return <Home onNavigate={setCurrentPage} />;
     }
