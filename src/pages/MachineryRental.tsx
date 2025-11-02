@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, X, Upload, Camera } from 'lucide-react';
+import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, X, Upload, Camera, PlusCircle } from 'lucide-react';
+import { RentalListingForm } from '../components/RentalListingForm';
 
 interface Machinery {
   id: string;
@@ -41,6 +42,7 @@ export function MachineryRental() {
   const [loading, setLoading] = useState(true);
   const [showBooking, setShowBooking] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
+  const [showListingForm, setShowListingForm] = useState(false);
   const [creditVerification, setCreditVerification] = useState<CreditVerification | null>(null);
   const [bookingData, setBookingData] = useState({
     startDate: '',
@@ -254,8 +256,21 @@ export function MachineryRental() {
   return (
     <div className="space-y-8">
       <div className="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl shadow-lg p-8 text-white">
-        <h1 className="text-4xl font-bold mb-3">农机租赁服务</h1>
-        <p className="text-green-50 text-lg">专业农机设备租赁，按需选择，灵活方便</p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl font-bold mb-3">农机租赁服务</h1>
+            <p className="text-green-50 text-lg">专业农机设备租赁，按需选择，灵活方便</p>
+          </div>
+          {user && (
+            <button
+              onClick={() => setShowListingForm(true)}
+              className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors shadow-lg flex items-center gap-2"
+            >
+              <PlusCircle className="h-5 w-5" />
+              我要出租
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-md p-6 space-y-6">
@@ -721,6 +736,16 @@ export function MachineryRental() {
             </div>
           </div>
         </div>
+      )}
+
+      {showListingForm && (
+        <RentalListingForm
+          onClose={() => setShowListingForm(false)}
+          onSuccess={() => {
+            fetchMachinery();
+            setShowListingForm(false);
+          }}
+        />
       )}
 
       <div className="text-center space-y-1 text-xs text-gray-500">
