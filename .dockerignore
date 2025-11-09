@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log
+dist
+.git
+.gitignore
+.env
+.env.local
+.env.production
+README.md
+*.md
+.vscode
+.idea
+coverage
+.DS_Store
+backups
+logs
+*.log
