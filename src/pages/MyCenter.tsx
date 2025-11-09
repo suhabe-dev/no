@@ -111,7 +111,7 @@ export function MyCenter() {
           .from('user_credit_scores')
           .select('score, updated_at')
           .eq('user_id', user!.id)
-          .single(),
+          .maybeSingle(),
         supabase
           .from('credit_score_history')
           .select('*')
@@ -122,7 +122,18 @@ export function MyCenter() {
 
       if (scoreResult.data) {
         setCreditScore(scoreResult.data);
+      } else {
+        const { data: newScore, error: insertError } = await supabase
+          .from('user_credit_scores')
+          .insert({ user_id: user!.id, score: 600 })
+          .select('score, updated_at')
+          .single();
+
+        if (!insertError && newScore) {
+          setCreditScore(newScore);
+        }
       }
+
       if (historyResult.data) {
         setCreditHistory(historyResult.data);
       }
@@ -367,7 +378,13 @@ export function MyCenter() {
 
               {activeTab === 'credit' && (
                 <div className="space-y-6">
-                  {creditScore && (
+                  {!creditScore ? (
+                    <div className="text-center py-16 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border border-blue-100">
+                      <Award className="h-20 w-20 text-blue-300 mx-auto mb-4" />
+                      <p className="text-gray-400 text-lg mb-2">正在初始化您的农租分</p>
+                      <p className="text-gray-500 text-sm">初始分数：600分</p>
+                    </div>
+                  ) : (
                     <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-8 border border-blue-100">
                       <div className="flex items-center justify-between mb-6">
                         <div>
@@ -417,6 +434,7 @@ export function MyCenter() {
                     </div>
                   )}
 
+                  {creditScore && (
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 mb-4">变动记录</h3>
                     {creditHistory.length === 0 ? (
@@ -462,6 +480,7 @@ export function MyCenter() {
                       </div>
                     )}
                   </div>
+                  )}
                 </div>
               )}
 
