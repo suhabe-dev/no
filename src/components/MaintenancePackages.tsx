@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Wrench, Clock, DollarSign, CheckCircle, Calendar as CalendarIcon, X } from 'lucide-react';
@@ -100,8 +100,8 @@ export function MaintenancePackages() {
         location: '',
         machineryInfo: '',
       });
-    } catch (error: any) {
-      alert('预约失败：' + error.message);
+    } catch (error: unknown) {
+      alert('预约失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 

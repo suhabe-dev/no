@@ -53,7 +53,7 @@ export function WeatherWidget() {
       } else {
         setError('无法获取天气信息');
       }
-    } catch (err) {
+    } catch {
       setError('获取天气信息失败');
     } finally {
       setLoading(false);

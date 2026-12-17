@@ -91,7 +91,7 @@ export function PestControl() {
       } else {
         setWeatherError('无法获取天气信息，请检查城市名称');
       }
-    } catch (err) {
+    } catch {
       setWeatherError('获取天气信息失败');
     } finally {
       setWeatherLoading(false);

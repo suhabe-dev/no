@@ -149,7 +149,7 @@ ${weatherInfo}
       } else {
         throw new Error("No JSON found in response");
       }
-    } catch (parseError) {
+    } catch {
       pestWarningData = {
         pest_type: "病虫害预警",
         risk_level: "medium",

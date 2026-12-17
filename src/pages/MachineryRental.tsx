@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, X, Upload, Camera } from 'lucide-react';
+import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, Upload, Camera } from 'lucide-react';
 
 interface Machinery {
   id: string;
@@ -115,6 +115,8 @@ export function MachineryRental() {
         .eq('verification_status', 'approved')
         .maybeSingle();
 
+      if (error) throw error;
+
       if (data) {
         setCreditVerification(data);
       }
@@ -218,8 +220,8 @@ export function MachineryRental() {
         deliveryAddress: '',
         withOperator: false,
       });
-    } catch (error: any) {
-      alert('预约失败：' + error.message);
+    } catch (error: unknown) {
+      alert('预约失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -251,8 +253,8 @@ export function MachineryRental() {
       alert('认证提交成功！审核通过后即可租赁设备。');
       setShowVerification(false);
       checkCreditVerification();
-    } catch (error: any) {
-      alert('认证提交失败：' + error.message);
+    } catch (error: unknown) {
+      alert('认证提交失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Wrench, Hammer, FileText } from 'lucide-react';
 import { MaintenancePackages } from '../components/MaintenancePackages';
 import { RepairOrderForm } from '../components/RepairOrderForm';
@@ -8,7 +8,7 @@ type TabType = 'packages' | 'repair' | 'tracking';
 
 export function MachineryMaintenance() {
   const [activeTab, setActiveTab] = useState<TabType>('packages');
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [, setSelectedOrderId] = useState<string | null>(null);
 
   const handleOrderCreated = (orderId: string) => {
     setSelectedOrderId(orderId);

@@ -1,4 +1,3 @@
-import React from 'react';
 import { ShoppingBag, Truck, Wrench, FileText, AlertTriangle, Package, Sparkles, Leaf, Zap, Shield, TrendingUp, Award, CreditCard } from 'lucide-react';
 
 interface HomeProps {

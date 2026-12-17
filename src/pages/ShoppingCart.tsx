@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Loader, Trash2, Plus, Minus, ShoppingBag } from 'lucide-react';
@@ -50,7 +50,8 @@ export function ShoppingCart() {
         .eq('user_id', user!.id);
 
       if (error) throw error;
-      setCartItems(data || []);
+      // Supabase 关联查询把 product 推断成数组，实际是单个对象，这里显式断言
+      setCartItems((data || []) as unknown as CartItem[]);
     } catch (error) {
       console.error('Error fetching cart items:', error);
     } finally {

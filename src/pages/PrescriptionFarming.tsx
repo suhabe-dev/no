@@ -1,7 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Loader, Sparkles, MessageCircle } from 'lucide-react';
+
+interface FertilizerPlan {
+  baseApplication?: { npk?: string; organic?: string; timing?: string };
+  topDressing?: { first?: string; second?: string; third?: string };
+  notes?: string;
+}
+
+interface IrrigationPlan {
+  frequency?: string;
+  amount?: string;
+  timing?: string;
+  method?: string;
+  criticalPeriods?: string[];
+  notes?: string;
+}
 
 interface Prescription {
   id: string;
@@ -9,8 +24,8 @@ interface Prescription {
   field_area: number;
   soil_type: string;
   planting_history: string;
-  fertilizer_plan: any;
-  irrigation_plan: any;
+  fertilizer_plan: FertilizerPlan;
+  irrigation_plan: IrrigationPlan;
   rotation_suggestions: string;
   created_at: string;
 }
@@ -118,8 +133,8 @@ export function PrescriptionFarming() {
       setShowForm(false);
       setFormData({ cropType: '', fieldArea: '', soilType: '', plantingHistory: '' });
       fetchPrescriptions();
-    } catch (error: any) {
-      alert('生成失败：' + error.message);
+    } catch (error: unknown) {
+      alert('生成失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setLoading(false);
     }

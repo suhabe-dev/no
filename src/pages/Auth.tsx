@@ -28,8 +28,8 @@ export function Auth({ onNavigate }: AuthProps) {
         await signUp(email, password, fullName, phone);
       }
       onNavigate('home');
-    } catch (err: any) {
-      setError(err.message || '操作失败，请重试');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '操作失败，请重试');
     } finally {
       setLoading(false);
     }

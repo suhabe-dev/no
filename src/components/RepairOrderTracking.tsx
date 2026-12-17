@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { Clock, User, Phone, CheckCircle, Loader, DollarSign, FileText, Package, CreditCard, MapPin } from 'lucide-react';
+import { Clock, User, Phone, CheckCircle, Loader, FileText, Package, CreditCard, MapPin } from 'lucide-react';
 
 interface RepairOrder {
   id: string;

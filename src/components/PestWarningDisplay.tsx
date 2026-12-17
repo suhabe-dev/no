@@ -1,4 +1,3 @@
-import React from 'react';
 import { AlertTriangle, MapPin, Calendar, TrendingUp, FileText } from 'lucide-react';
 
 interface PestWarning {

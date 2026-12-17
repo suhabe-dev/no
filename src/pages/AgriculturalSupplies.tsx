@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { ExternalLink, Loader, ShoppingCart, ShoppingBag, Star, Check } from 'lucide-react';
@@ -84,9 +84,9 @@ export function AgriculturalSupplies() {
       if (error) throw error;
 
       alert('已加入购物车');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error adding to cart:', error);
-      alert('加入购物车失败：' + error.message);
+      alert('加入购物车失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setAddingToCart(null);
     }

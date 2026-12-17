@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { AlertTriangle, Upload, X, Loader } from 'lucide-react';
+import { AlertTriangle, Upload, Loader } from 'lucide-react';
 
 interface RepairOrderFormProps {
   onOrderCreated: (orderId: string) => void;
@@ -118,8 +118,8 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
         contactName: '',
         contactPhone: '',
       });
-    } catch (error: any) {
-      alert('提交失败：' + error.message);
+    } catch (error: unknown) {
+      alert('提交失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setLoading(false);
     }

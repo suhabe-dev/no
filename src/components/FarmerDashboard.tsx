@@ -170,8 +170,8 @@ export function FarmerDashboard() {
         transaction_mode: 'direct',
       });
       fetchData();
-    } catch (error: any) {
-      alert('发布失败：' + error.message);
+    } catch (error: unknown) {
+      alert('发布失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -183,8 +183,8 @@ export function FarmerDashboard() {
       if (error) throw error;
       alert('删除成功！');
       fetchData();
-    } catch (error: any) {
-      alert('删除失败：' + error.message);
+    } catch (error: unknown) {
+      alert('删除失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 

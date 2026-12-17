@@ -80,8 +80,8 @@ export function PestWarningForm({ weather, onSuccess }: PestWarningFormProps) {
       setEndDate('');
       setError(null);
       onSuccess();
-    } catch (err: any) {
-      setError(err.message || '生成预警失败，请稍后重试');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '生成预警失败，请稍后重试');
     } finally {
       setGenerating(false);
     }
