@@ -19,8 +19,12 @@
 CREATE OR REPLACE FUNCTION public.add_to_cart(p_product_id uuid, p_quantity integer DEFAULT 1)
 RETURNS void
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = public
+-- 必须用 DEFINER：SELECT ... FOR UPDATE 行锁需要 agricultural_supplies 的表级 UPDATE 权限，
+-- 而 authenticated 用户对该表只有 SELECT 策略；函数内已用 auth.uid() 强制隔离用户数据，
+-- 因此以函数所有者权限执行是安全的。
+SECURITY DEFINER
+-- pg_temp 放最后，防止临时表劫持未限定的表名
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_stock        integer;
