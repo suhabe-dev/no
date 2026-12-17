@@ -75,33 +75,13 @@ export function AgriculturalSupplies() {
     setAddingToCart(productId);
 
     try {
-      const { data: existingItem, error: checkError } = await supabase
-        .from('shopping_cart')
-        .select('id, quantity')
-        .eq('user_id', user.id)
-        .eq('product_id', productId)
-        .maybeSingle();
+      // 由数据库函数原子化累加数量并校验库存，避免「先查后插」的竞态与超卖
+      const { error } = await supabase.rpc('add_to_cart', {
+        p_product_id: productId,
+        p_quantity: 1,
+      });
 
-      if (checkError) throw checkError;
-
-      if (existingItem) {
-        const { error: updateError } = await supabase
-          .from('shopping_cart')
-          .update({ quantity: existingItem.quantity + 1 })
-          .eq('id', existingItem.id);
-
-        if (updateError) throw updateError;
-      } else {
-        const { error: insertError } = await supabase
-          .from('shopping_cart')
-          .insert({
-            user_id: user.id,
-            product_id: productId,
-            quantity: 1,
-          });
-
-        if (insertError) throw insertError;
-      }
+      if (error) throw error;
 
       alert('已加入购物车');
     } catch (error: any) {
