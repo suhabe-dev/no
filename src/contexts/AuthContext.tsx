@@ -23,9 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      (async () => {
-        setUser(session?.user ?? null);
-      })();
+      setUser(session?.user ?? null);
     });
 
     return () => subscription.unsubscribe();
@@ -40,13 +38,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
 
     if (data.user) {
-      await supabase.from('users').insert({
+      const { error: profileError } = await supabase.from('users').insert({
         id: data.user.id,
         email,
         full_name: fullName,
         phone,
         user_type: 'farmer',
       });
+
+      if (profileError) {
+        throw new Error('账号已创建，但用户信息保存失败：' + profileError.message);
+      }
     }
   };
 
