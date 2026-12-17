@@ -140,7 +140,12 @@ export function MachineryRental() {
       return;
     }
 
-    const start = new Date(bookingData.startDate);
+    // 用 UTC 计算天数，避免本地时区/DST 导致天数偏差
+    const toUTCDay = (dateStr: string): number => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    };
+
     let totalCost = 0;
     let endDate = bookingData.startDate;
     let rentalDays = 1;
@@ -150,22 +155,34 @@ export function MachineryRental() {
         alert('请选择租赁结束日期');
         return;
       }
-      const end = new Date(bookingData.endDate);
-      rentalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      const startDay = toUTCDay(bookingData.startDate);
+      const endDay = toUTCDay(bookingData.endDate);
+      rentalDays = Math.round((endDay - startDay) / (1000 * 60 * 60 * 24)) + 1;
+
+      if (endDay < startDay || rentalDays < 1) {
+        alert('结束日期不能早于开始日期');
+        return;
+      }
       totalCost = selectedMachine.daily_rate * rentalDays;
       if (bookingData.withOperator && selectedMachine.requires_operator) {
         totalCost += selectedMachine.operator_rate * rentalDays;
       }
       endDate = bookingData.endDate;
     } else {
-      const end = new Date(start);
-      end.setMonth(end.getMonth() + 1);
+      const end = new Date(toUTCDay(bookingData.startDate));
+      end.setUTCMonth(end.getUTCMonth() + 1);
       endDate = end.toISOString().split('T')[0];
       rentalDays = 30;
       totalCost = selectedMachine.monthly_rate;
       if (bookingData.withOperator && selectedMachine.requires_operator) {
         totalCost += selectedMachine.operator_rate * 30;
       }
+    }
+
+    // 兜底：金额与天数不得为负
+    if (totalCost < 0 || rentalDays < 1) {
+      alert('租赁信息无效，请检查日期与租金');
+      return;
     }
 
     try {
