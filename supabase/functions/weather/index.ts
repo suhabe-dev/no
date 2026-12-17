@@ -6,7 +6,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
 };
 
-const JUHE_API_KEY = "183e96f6e2a70645ec6facf5d04b143c";
+// 聚合天气 API Key：必须通过 Supabase Edge Function Secret 注入，禁止硬编码
+// 本地/线上设置：supabase secrets set JUHE_API_KEY=<你的key>
+const JUHE_API_KEY = Deno.env.get("JUHE_API_KEY");
 const WEATHER_API_URL = "http://apis.juhe.cn/simpleWeather/query";
 
 Deno.serve(async (req: Request) => {
@@ -15,6 +17,16 @@ Deno.serve(async (req: Request) => {
       status: 200,
       headers: corsHeaders,
     });
+  }
+
+  if (!JUHE_API_KEY) {
+    return new Response(
+      JSON.stringify({ error: "Weather API key is not configured" }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   }
 
   try {

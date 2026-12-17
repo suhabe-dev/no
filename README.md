@@ -72,7 +72,14 @@ supabase db push
 | `weather` | 聚合天气数据查询 |
 | `generate-pest-warning` | 基于智谱 GLM 生成病虫害预警 |
 
-> 这两个函数当前把第三方 API Key 硬编码在源码里，正式部署前必须改为环境变量并轮换密钥。
+> 第三方 API Key 不再硬编码，改为通过 Supabase Edge Function Secret 注入。部署前需设置：
+>
+> ```bash
+> supabase secrets set JUHE_API_KEY=<聚合天气key>
+> supabase secrets set ZHIPU_API_KEY=<智谱key>
+> ```
+>
+> 密钥只在服务端环境变量中读取，不会进入前端。**注意：旧密钥曾硬编码并提交到 Git 历史，务必到对应平台吊销并轮换。**
 
 ## 目录结构
 

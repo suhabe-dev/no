@@ -7,7 +7,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
 };
 
-const ZHIPU_API_KEY = "4e8d3c371c44453ca7387f5e5ffec9f7.tEK1Sb8YnSHy27Pv";
+// 智谱 API Key：必须通过 Supabase Edge Function Secret 注入，禁止硬编码
+// 本地/线上设置：supabase secrets set ZHIPU_API_KEY=<你的key>
+const ZHIPU_API_KEY = Deno.env.get("ZHIPU_API_KEY");
 const ZHIPU_API_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
 
 Deno.serve(async (req: Request) => {
@@ -16,6 +18,16 @@ Deno.serve(async (req: Request) => {
       status: 200,
       headers: corsHeaders,
     });
+  }
+
+  if (!ZHIPU_API_KEY) {
+    return new Response(
+      JSON.stringify({ error: "ZhipuAI API key is not configured" }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   }
 
   try {
