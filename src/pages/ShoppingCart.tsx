@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { Loader, Trash2, Plus, Minus, ShoppingBag } from 'lucide-react';
 
 interface CartItem {
@@ -19,6 +20,7 @@ interface CartItem {
 
 export function ShoppingCart() {
   const { user } = useAuth();
+  const toast = useToast();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -72,7 +74,7 @@ export function ShoppingCart() {
       fetchCartItems();
     } catch (error) {
       console.error('Error updating quantity:', error);
-      alert('更新数量失败');
+      toast.error('更新数量失败');
     }
   };
 
@@ -87,7 +89,7 @@ export function ShoppingCart() {
       fetchCartItems();
     } catch (error) {
       console.error('Error removing item:', error);
-      alert('删除失败');
+      toast.error('删除失败');
     }
   };
 

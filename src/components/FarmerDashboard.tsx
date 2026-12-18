@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { useToast } from '../contexts/ToastContext';
 import { TrendingUp, TrendingDown, Minus, BookOpen, Video, Radio, Eye, Plus, X, Package, Edit, Trash2 } from 'lucide-react';
 
 interface MarketDemand {
@@ -51,6 +52,7 @@ interface Cooperative {
 }
 
 export function FarmerDashboard() {
+  const toast = useToast();
   const [marketDemands, setMarketDemands] = useState<MarketDemand[]>([]);
   const [trainingContent, setTrainingContent] = useState<TrainingContent[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -128,7 +130,7 @@ export function FarmerDashboard() {
     e.preventDefault();
 
     if (!formData.name || !formData.origin || !formData.price || !formData.stock || !formData.min_order || !formData.cooperative_id) {
-      alert('请填写所有必填项');
+      toast.warning('请填写所有必填项');
       return;
     }
 
@@ -152,7 +154,7 @@ export function FarmerDashboard() {
 
       if (error) throw error;
 
-      alert('产品发布成功！');
+      toast.success('产品发布成功！');
       setShowProductForm(false);
       setFormData({
         name: '',
@@ -171,20 +173,20 @@ export function FarmerDashboard() {
       });
       fetchData();
     } catch (error: unknown) {
-      alert('发布失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('发布失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
   const handleDeleteProduct = async (id: string) => {
-    if (!confirm('确定要删除这个产品吗？')) return;
+    if (!(await toast.confirm('确定要删除这个产品吗？'))) return;
 
     try {
       const { error } = await supabase.from('products').delete().eq('id', id);
       if (error) throw error;
-      alert('删除成功！');
+      toast.success('删除成功！');
       fetchData();
     } catch (error: unknown) {
-      alert('删除失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('删除失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, Upload, Camera } from 'lucide-react';
 
 interface Machinery {
@@ -35,6 +36,7 @@ type VerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 export function MachineryRental() {
   const { user } = useAuth();
+  const toast = useToast();
   const [machinery, setMachinery] = useState<Machinery[]>([]);
   const [filteredMachinery, setFilteredMachinery] = useState<Machinery[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -137,18 +139,18 @@ export function MachineryRental() {
 
   const handleBookingSubmit = async () => {
     if (!user || !selectedMachine) {
-      alert('请先登录');
+      toast.warning('请先登录');
       return;
     }
 
     if (!creditVerification?.id_card_verified || !creditVerification?.face_verified) {
-      alert('请先完成信用认证');
+      toast.warning('请先完成信用认证');
       setShowVerification(true);
       return;
     }
 
     if (!bookingData.startDate || !bookingData.contactName || !bookingData.contactPhone || !bookingData.workLocation) {
-      alert('请填写完整的预约信息');
+      toast.warning('请填写完整的预约信息');
       return;
     }
 
@@ -164,7 +166,7 @@ export function MachineryRental() {
 
     if (rentalType === 'daily') {
       if (!bookingData.endDate) {
-        alert('请选择租赁结束日期');
+        toast.warning('请选择租赁结束日期');
         return;
       }
       const startDay = toUTCDay(bookingData.startDate);
@@ -172,7 +174,7 @@ export function MachineryRental() {
       rentalDays = Math.round((endDay - startDay) / (1000 * 60 * 60 * 24)) + 1;
 
       if (endDay < startDay || rentalDays < 1) {
-        alert('结束日期不能早于开始日期');
+        toast.warning('结束日期不能早于开始日期');
         return;
       }
       totalCost = selectedMachine.daily_rate * rentalDays;
@@ -193,7 +195,7 @@ export function MachineryRental() {
 
     // 兜底：金额与天数不得为负
     if (totalCost < 0 || rentalDays < 1) {
-      alert('租赁信息无效，请检查日期与租金');
+      toast.error('租赁信息无效，请检查日期与租金');
       return;
     }
 
@@ -218,7 +220,7 @@ export function MachineryRental() {
 
       if (error) throw error;
 
-      alert('预约成功！我们会尽快联系您确认订单。');
+      toast.success('预约成功！我们会尽快联系您确认订单。');
       setShowBooking(false);
       setBookingData({
         startDate: '',
@@ -231,24 +233,24 @@ export function MachineryRental() {
         withOperator: false,
       });
     } catch (error: unknown) {
-      alert('预约失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('预约失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
   const handleVerificationSubmit = async () => {
     if (!user) {
-      alert('请先登录');
+      toast.warning('请先登录');
       return;
     }
 
     if (!verificationData.idCardFront || !verificationData.idCardBack || !verificationData.faceImage) {
-      alert('请上传所有必需的认证材料');
+      toast.warning('请上传所有必需的认证材料');
       return;
     }
 
     // 已有审核通过或通过中的记录，重复提交无意义
     if (verificationStatus === 'approved' || verificationStatus === 'pending') {
-      alert('您的认证申请正在处理中，请勿重复提交');
+      toast.info('您的认证申请正在处理中，请勿重复提交');
       return;
     }
 
@@ -283,12 +285,12 @@ export function MachineryRental() {
 
       if (insertError) throw insertError;
 
-      alert('认证材料已提交，请等待管理员审核通过后再租赁设备。');
+      toast.success('认证材料已提交，请等待管理员审核通过后再租赁设备。');
       setShowVerification(false);
       setVerificationData({ idCardFront: null, idCardBack: null, faceImage: null });
       checkCreditVerification();
     } catch (error: unknown) {
-      alert('认证提交失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('认证提交失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { Loader, Sparkles, MessageCircle } from 'lucide-react';
 
 interface FertilizerPlan {
@@ -32,6 +33,7 @@ interface Prescription {
 
 export function PrescriptionFarming() {
   const { user } = useAuth();
+  const toast = useToast();
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -67,18 +69,18 @@ export function PrescriptionFarming() {
 
   const generatePrescription = async () => {
     if (!user) {
-      alert('请先登录');
+      toast.warning('请先登录');
       return;
     }
 
     if (!formData.cropType || !formData.fieldArea || !formData.soilType) {
-      alert('请填写完整信息');
+      toast.warning('请填写完整信息');
       return;
     }
 
     const area = parseFloat(formData.fieldArea);
     if (!Number.isFinite(area) || area <= 0) {
-      alert('田地面积必须为正数');
+      toast.warning('田地面积必须为正数');
       return;
     }
 
@@ -89,7 +91,7 @@ export function PrescriptionFarming() {
       const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-prescription`;
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        alert('请先登录');
+        toast.warning('请先登录');
         setLoading(false);
         return;
       }
@@ -126,12 +128,12 @@ export function PrescriptionFarming() {
 
       if (error) throw error;
 
-      alert('方案生成成功！');
+      toast.success('方案生成成功！');
       setShowForm(false);
       setFormData({ cropType: '', fieldArea: '', soilType: '', plantingHistory: '' });
       fetchPrescriptions();
     } catch (error: unknown) {
-      alert('生成失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('生成失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { Wrench, Clock, DollarSign, CheckCircle, Calendar as CalendarIcon, X } from 'lucide-react';
 
 interface MaintenancePackage {
@@ -16,6 +17,7 @@ interface MaintenancePackage {
 
 export function MaintenancePackages() {
   const { user } = useAuth();
+  const toast = useToast();
   const [packages, setPackages] = useState<MaintenancePackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPackage, setSelectedPackage] = useState<MaintenancePackage | null>(null);
@@ -59,7 +61,7 @@ export function MaintenancePackages() {
 
   const handleSelectPackage = (pkg: MaintenancePackage) => {
     if (!user) {
-      alert('请先登录');
+      toast.warning('请先登录');
       return;
     }
     setSelectedPackage(pkg);
@@ -70,7 +72,7 @@ export function MaintenancePackages() {
     if (!user || !selectedPackage) return;
 
     if (!selectedDate || !selectedTime || !bookingForm.contactName || !bookingForm.contactPhone || !bookingForm.location) {
-      alert('请填写完整信息');
+      toast.warning('请填写完整信息');
       return;
     }
 
@@ -89,7 +91,7 @@ export function MaintenancePackages() {
 
       if (error) throw error;
 
-      alert('预约成功！我们会尽快与您联系确认服务时间。');
+      toast.success('预约成功！我们会尽快与您联系确认服务时间。');
       setShowBookingModal(false);
       setSelectedPackage(null);
       setSelectedDate('');
@@ -101,7 +103,7 @@ export function MaintenancePackages() {
         machineryInfo: '',
       });
     } catch (error: unknown) {
-      alert('预约失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('预约失败：' + (error instanceof Error ? error.message : String(error)));
     }
   };
 

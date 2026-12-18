@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { ExternalLink, Loader, ShoppingCart, ShoppingBag, Star, Check } from 'lucide-react';
 
 interface Supply {
@@ -24,6 +25,7 @@ interface Supply {
 
 export function AgriculturalSupplies() {
   const { user } = useAuth();
+  const toast = useToast();
   const [supplies, setSupplies] = useState<Supply[]>([]);
   const [filteredSupplies, setFilteredSupplies] = useState<Supply[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -68,7 +70,7 @@ export function AgriculturalSupplies() {
 
   const addToCart = async (productId: string) => {
     if (!user) {
-      alert('请先登录后再加入购物车');
+      toast.warning('请先登录后再加入购物车');
       return;
     }
 
@@ -83,10 +85,10 @@ export function AgriculturalSupplies() {
 
       if (error) throw error;
 
-      alert('已加入购物车');
+      toast.success('已加入购物车');
     } catch (error: unknown) {
       console.error('Error adding to cart:', error);
-      alert('加入购物车失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('加入购物车失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setAddingToCart(null);
     }
@@ -94,14 +96,14 @@ export function AgriculturalSupplies() {
 
   const buyNow = (supply: Supply) => {
     if (!user) {
-      alert('请先登录后再购买');
+      toast.warning('请先登录后再购买');
       return;
     }
 
     if (supply.purchase_link) {
       window.open(supply.purchase_link, '_blank');
     } else {
-      alert('该商品暂无购买链接');
+      toast.info('该商品暂无购买链接');
     }
   };
 

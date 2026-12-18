@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { AlertTriangle, Upload, Loader } from 'lucide-react';
 
 interface RepairOrderFormProps {
@@ -9,6 +10,7 @@ interface RepairOrderFormProps {
 
 export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
   const { user } = useAuth();
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     machineryType: '',
@@ -43,12 +45,12 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
     e.preventDefault();
 
     if (!user) {
-      alert('请先登录');
+      toast.warning('请先登录');
       return;
     }
 
     if (!formData.machineryType || !formData.faultDescription || !formData.location || !formData.contactName || !formData.contactPhone) {
-      alert('请填写完整信息');
+      toast.warning('请填写完整信息');
       return;
     }
 
@@ -107,7 +109,7 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
         }
       }, 3000);
 
-      alert('维修订单提交成功！');
+      toast.success('维修订单提交成功！');
       onOrderCreated(data.id);
 
       setFormData({
@@ -119,7 +121,7 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
         contactPhone: '',
       });
     } catch (error: unknown) {
-      alert('提交失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('提交失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setLoading(false);
     }
