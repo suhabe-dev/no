@@ -69,8 +69,11 @@ supabase db push
 
 | 函数 | 说明 |
 |------|------|
-| `weather` | 聚合天气数据查询 |
-| `generate-pest-warning` | 基于智谱 GLM 生成病虫害预警 |
+| `weather` | 聚合天气数据查询（需 `JUHE_API_KEY`） |
+| `generate-pest-warning` | 基于智谱 GLM 生成病虫害预警（需 `ZHIPU_API_KEY`） |
+| `generate-prescription` | 基于智谱 GLM，按作物/面积/土壤/种植历史生成施肥、灌溉、轮作方案（需 `ZHIPU_API_KEY`） |
+
+> 作业处方方案由真实大模型根据用户输入实时生成，不再使用前端写死的示例数据。
 
 > 第三方 API Key 不再硬编码，改为通过 Supabase Edge Function Secret 注入。部署前需设置：
 >

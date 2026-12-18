@@ -76,55 +76,52 @@ export function PrescriptionFarming() {
       return;
     }
 
+    const area = parseFloat(formData.fieldArea);
+    if (!Number.isFinite(area) || area <= 0) {
+      alert('田地面积必须为正数');
+      return;
+    }
+
     setLoading(true);
 
-    const fertilizerPlan = {
-      baseApplication: {
-        npk: '氮磷钾复合肥 40公斤/亩',
-        organic: '有机肥 1000公斤/亩',
-        timing: '播种前7-10天施用',
-      },
-      topDressing: {
-        first: '尿素 15公斤/亩（苗期）',
-        second: '复合肥 20公斤/亩（生长期）',
-        third: '磷钾肥 10公斤/亩（结果期）',
-      },
-      notes: '根据土壤检测结果适当调整用量，避免过量施肥',
-    };
-
-    const irrigationPlan = {
-      frequency: '每7-10天灌溉一次',
-      amount: '每次灌溉量约30-40立方米/亩',
-      timing: '早晨或傍晚进行',
-      method: '推荐滴灌或喷灌，节水30-40%',
-      criticalPeriods: ['播种期', '苗期', '开花期', '结果期'],
-      notes: '根据降雨情况和土壤墒情灵活调整',
-    };
-
-    const rotationSuggestions = `
-基于您的种植历史，建议采用以下轮作方案：
-
-1. 豆科作物轮作：提高土壤氮素含量，改善土壤结构
-2. 休耕期：每3-4年休耕一季，恢复土壤肥力
-3. 绿肥种植：利用休耕期种植绿肥，提升有机质
-4. 深耕改土：每年秋收后进行深耕，改善土壤通透性
-
-注意事项：
-- 避免连续种植同一作物
-- 合理安排作物茬口
-- 注意病虫害防控
-    `.trim();
-
     try {
+      // 调用 Edge Function 由真实大模型生成方案，不再使用前端写死的假数据
+      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-prescription`;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert('请先登录');
+        setLoading(false);
+        return;
+      }
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          cropType: formData.cropType,
+          fieldArea: area,
+          soilType: formData.soilType,
+          plantingHistory: formData.plantingHistory,
+        }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || '生成方案失败');
+      }
+
       const { error } = await supabase.from('farming_prescriptions').insert({
         user_id: user.id,
         crop_type: formData.cropType,
-        field_area: parseFloat(formData.fieldArea),
+        field_area: area,
         soil_type: formData.soilType,
         planting_history: formData.plantingHistory,
-        fertilizer_plan: fertilizerPlan,
-        irrigation_plan: irrigationPlan,
-        rotation_suggestions: rotationSuggestions,
+        fertilizer_plan: result.plan.fertilizer_plan,
+        irrigation_plan: result.plan.irrigation_plan,
+        rotation_suggestions: result.plan.rotation_suggestions,
       });
 
       if (error) throw error;
