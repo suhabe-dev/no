@@ -31,6 +31,8 @@ interface CreditVerification {
   verification_status: string;
 }
 
+type VerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
+
 export function MachineryRental() {
   const { user } = useAuth();
   const [machinery, setMachinery] = useState<Machinery[]>([]);
@@ -42,6 +44,7 @@ export function MachineryRental() {
   const [showBooking, setShowBooking] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [creditVerification, setCreditVerification] = useState<CreditVerification | null>(null);
+  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>('none');
   const [bookingData, setBookingData] = useState({
     startDate: '',
     endDate: '',
@@ -110,15 +113,22 @@ export function MachineryRental() {
     try {
       const { data, error } = await supabase
         .from('credit_verifications')
-        .select('id_card_verified, face_verified, verification_status')
+        .select('id_card_verified, face_verified, verification_status, verification_notes')
         .eq('user_id', user!.id)
-        .eq('verification_status', 'approved')
+        .order('created_at', { ascending: false })
+        .limit(1)
         .maybeSingle();
 
       if (error) throw error;
 
       if (data) {
-        setCreditVerification(data);
+        // 只有 approved 才算通过认证；pending/rejected 不能用于租车
+        const approved = data.verification_status === 'approved';
+        setCreditVerification(approved ? data : null);
+        setVerificationStatus(data.verification_status as VerificationStatus);
+      } else {
+        setCreditVerification(null);
+        setVerificationStatus('none');
       }
     } catch (error) {
       console.error('Error checking credit verification:', error);
@@ -236,22 +246,46 @@ export function MachineryRental() {
       return;
     }
 
+    // 已有审核通过或通过中的记录，重复提交无意义
+    if (verificationStatus === 'approved' || verificationStatus === 'pending') {
+      alert('您的认证申请正在处理中，请勿重复提交');
+      return;
+    }
+
     try {
-      const { error } = await supabase.from('credit_verifications').insert({
+      const bucket = 'verification-docs';
+      const prefix = `${user.id}/${Date.now()}`;
+
+      // 认证材料上传到私有 bucket，路径按用户隔离，RLS 限制只能访问自己的目录
+      const upload = async (file: File, suffix: string): Promise<string> => {
+        const path = `${prefix}_${suffix}`;
+        const { error: uploadError } = await supabase.storage
+          .from(bucket)
+          .upload(path, file, { contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+        return path;
+      };
+
+      const frontPath = await upload(verificationData.idCardFront, 'id_card_front');
+      const backPath = await upload(verificationData.idCardBack, 'id_card_back');
+      const facePath = await upload(verificationData.faceImage, 'face_image');
+
+      // 只提交认证材料，审核状态由管理员在后台设置，前端绝不写 approved
+      const { error: insertError } = await supabase.from('credit_verifications').insert({
         user_id: user.id,
-        id_card_front_url: 'uploaded',
-        id_card_back_url: 'uploaded',
-        face_image_url: 'uploaded',
-        id_card_verified: true,
-        face_verified: true,
-        verification_status: 'approved',
-        verified_at: new Date().toISOString(),
+        id_card_front_url: frontPath,
+        id_card_back_url: backPath,
+        face_image_url: facePath,
+        id_card_verified: false,
+        face_verified: false,
+        verification_status: 'pending',
       });
 
-      if (error) throw error;
+      if (insertError) throw insertError;
 
-      alert('认证提交成功！审核通过后即可租赁设备。');
+      alert('认证材料已提交，请等待管理员审核通过后再租赁设备。');
       setShowVerification(false);
+      setVerificationData({ idCardFront: null, idCardBack: null, faceImage: null });
       checkCreditVerification();
     } catch (error: unknown) {
       alert('认证提交失败：' + (error instanceof Error ? error.message : String(error)));
@@ -483,7 +517,33 @@ export function MachineryRental() {
                 )}
               </div>
 
-              {!creditVerification?.id_card_verified && (
+              {verificationStatus === 'pending' && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+                  <div className="text-blue-600 mt-0.5">⏳</div>
+                  <div className="flex-1">
+                    <p className="text-blue-800 font-medium mb-1">认证审核中</p>
+                    <p className="text-blue-700 text-sm">认证材料已提交，管理员审核通过后即可租赁设备</p>
+                  </div>
+                </div>
+              )}
+
+              {verificationStatus === 'rejected' && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
+                  <div className="text-red-600 mt-0.5">⚠️</div>
+                  <div className="flex-1">
+                    <p className="text-red-800 font-medium mb-1">认证未通过</p>
+                    <p className="text-red-700 text-sm mb-3">请重新上传材料再次提交认证</p>
+                    <button
+                      onClick={() => setShowVerification(true)}
+                      className="text-sm bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md transition-colors"
+                    >
+                      重新认证
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {verificationStatus === 'none' && (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
                   <div className="text-yellow-600 mt-0.5">⚠️</div>
                   <div className="flex-1">
