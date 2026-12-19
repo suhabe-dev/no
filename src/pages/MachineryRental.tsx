@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, Upload, Camera } from 'lucide-react';
+import { SearchInput } from '../components/SearchInput';
+import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, Upload, Camera, Search } from 'lucide-react';
 
 interface Machinery {
   id: string;
@@ -40,6 +41,7 @@ export function MachineryRental() {
   const [machinery, setMachinery] = useState<Machinery[]>([]);
   const [filteredMachinery, setFilteredMachinery] = useState<Machinery[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
   const [rentalType, setRentalType] = useState<'daily' | 'monthly'>('daily');
   const [selectedMachine, setSelectedMachine] = useState<Machinery | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,14 +88,27 @@ export function MachineryRental() {
   }, [user]);
 
   useEffect(() => {
-    let filtered = machinery;
+    const keyword = searchTerm.trim().toLowerCase();
+    const filtered = machinery.filter((m) => {
+      const matchCategory = selectedCategory === 'all' || m.category === selectedCategory;
+      if (!matchCategory) return false;
+      if (!keyword) return true;
 
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(m => m.category === selectedCategory);
-    }
+      // 名称/型号/描述/地点/特性/规格值 模糊匹配
+      const haystack = [
+        m.name, m.model, m.description, m.location, m.current_location,
+        ...(m.delivery_locations || []),
+        ...(m.features || []),
+        ...Object.values(m.specifications || {}),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(keyword);
+    });
 
     setFilteredMachinery(filtered);
-  }, [selectedCategory, machinery]);
+  }, [selectedCategory, machinery, searchTerm]);
 
   const fetchMachinery = async () => {
     try {
@@ -335,6 +350,12 @@ export function MachineryRental() {
               );
             })}
           </div>
+          <SearchInput
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="搜索设备名称、型号、地点、功能..."
+            className="mt-4 max-w-xl"
+          />
         </div>
 
         <div>
@@ -366,7 +387,18 @@ export function MachineryRental() {
 
       {filteredMachinery.length === 0 ? (
         <div className="bg-white rounded-xl shadow-md p-16 text-center">
-          <p className="text-gray-400 text-lg">暂无可用设备</p>
+          <Search className="h-14 w-14 text-gray-300 mx-auto mb-4" />
+          <p className="text-gray-400 text-lg mb-2">
+            {searchTerm ? `没有找到与「${searchTerm}」相关的设备` : '暂无可用设备'}
+          </p>
+          {searchTerm && (
+            <button
+              onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}
+              className="mt-2 px-5 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors"
+            >
+              清除筛选
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">

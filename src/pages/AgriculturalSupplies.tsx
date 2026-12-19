@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { ExternalLink, Loader, ShoppingCart, ShoppingBag, Star, Check } from 'lucide-react';
+import { SearchInput } from '../components/SearchInput';
+import { ExternalLink, Loader, ShoppingCart, ShoppingBag, Star, Check, Search } from 'lucide-react';
 
 interface Supply {
   id: string;
@@ -29,6 +30,7 @@ export function AgriculturalSupplies() {
   const [supplies, setSupplies] = useState<Supply[]>([]);
   const [filteredSupplies, setFilteredSupplies] = useState<Supply[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
 
@@ -45,12 +47,25 @@ export function AgriculturalSupplies() {
   }, []);
 
   useEffect(() => {
-    if (selectedCategory === 'all') {
-      setFilteredSupplies(supplies);
-    } else {
-      setFilteredSupplies(supplies.filter(s => s.category === selectedCategory));
-    }
-  }, [selectedCategory, supplies]);
+    const keyword = searchTerm.trim().toLowerCase();
+    setFilteredSupplies(
+      supplies.filter((s) => {
+        const matchCategory = selectedCategory === 'all' || s.category === selectedCategory;
+        if (!matchCategory) return false;
+        if (!keyword) return true;
+
+        // 在名称/描述/规格/品牌/供应商/卖点中模糊匹配
+        const haystack = [
+          s.name, s.description, s.specifications, s.brand,
+          s.supplier, ...(s.selling_points || []),
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(keyword);
+      })
+    );
+  }, [selectedCategory, supplies, searchTerm]);
 
   const fetchSupplies = async () => {
     try {
@@ -122,7 +137,7 @@ export function AgriculturalSupplies() {
         <p className="text-green-50 text-lg">优质农资，助力丰收</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md p-6">
+      <div className="bg-white rounded-xl shadow-md p-6 space-y-5">
         <div className="flex flex-wrap gap-3">
           {categories.map((cat) => (
             <button
@@ -138,11 +153,28 @@ export function AgriculturalSupplies() {
             </button>
           ))}
         </div>
+        <SearchInput
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="搜索产品名称、品牌、供应商、规格..."
+          className="max-w-xl"
+        />
       </div>
 
       {filteredSupplies.length === 0 ? (
         <div className="bg-white rounded-xl shadow-md p-16 text-center">
-          <p className="text-gray-400 text-lg">暂无农资产品</p>
+          <Search className="h-14 w-14 text-gray-300 mx-auto mb-4" />
+          <p className="text-gray-400 text-lg mb-2">
+            {searchTerm ? `没有找到与「${searchTerm}」相关的农资产品` : '暂无农资产品'}
+          </p>
+          {searchTerm && (
+            <button
+              onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}
+              className="mt-2 px-5 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors"
+            >
+              清除筛选
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
