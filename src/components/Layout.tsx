@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 interface LayoutProps {
@@ -9,7 +9,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -67,6 +67,15 @@ export function Layout({ children }: LayoutProps) {
             <div className="hidden md:flex items-center space-x-3">
               {user && (
                 <>
+                  {isAdmin && (
+                    <button
+                      onClick={() => navigate('/admin')}
+                      className="flex items-center px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all hover:scale-105"
+                    >
+                      <ShieldCheck className="h-5 w-5" />
+                      <span className="ml-2 text-sm font-medium">审核管理</span>
+                    </button>
+                  )}
                   <button
                     onClick={() => navigate('/orders')}
                     className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
@@ -136,6 +145,30 @@ export function Layout({ children }: LayoutProps) {
                   {item.label}
                 </button>
               ))}
+              {user && (
+                <>
+                  <button
+                    onClick={() => { navigate('/cart'); setMenuOpen(false); }}
+                    className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
+                  >
+                    购物车
+                  </button>
+                  <button
+                    onClick={() => { navigate('/orders'); setMenuOpen(false); }}
+                    className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
+                  >
+                    我的订单
+                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => { navigate('/admin'); setMenuOpen(false); }}
+                      className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-amber-700 bg-amber-50 hover:bg-amber-100"
+                    >
+                      审核管理
+                    </button>
+                  )}
+                </>
+              )}
               {user ? (
                 <button
                   onClick={handleSignOut}

@@ -76,6 +76,24 @@ supabase db push
 - 用户只能查看自己的订单；订单状态由后台流转，前端不可自改。
 - 当前支付方式为**货到付款**，在线支付尚未接入。
 
+## 实名审核管理
+
+管理员可在 `/admin`（登录后导航栏「审核管理」入口，仅管理员可见）审核用户提交的实名认证材料。
+
+- 管理员身份用独立白名单表 `admin_users` 管理（**不是** users.role，避免用户改自己 profile 提权）。
+- 审核动作走 `review_verification` 数据库函数，函数内二次校验管理员身份，只允许处理待审核记录。
+- 证件存于私有 Storage bucket，审核页通过临时签名 URL 预览。
+
+**首次设置管理员**：执行 `20251219130000_admin_verification_review.sql` 迁移后，在 Supabase SQL Editor 运行：
+
+```sql
+INSERT INTO admin_users (user_id)
+SELECT id FROM users WHERE email = '你的管理员邮箱@example.com'
+ON CONFLICT (user_id) DO NOTHING;
+```
+
+撤销管理员：`DELETE FROM admin_users WHERE user_id = (SELECT id FROM users WHERE email = '...');`
+
 ## Edge Functions
 
 `supabase/functions/` 下有三个 Deno Edge Function：
