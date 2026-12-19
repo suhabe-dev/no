@@ -1,10 +1,8 @@
+import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, Truck, Wrench, FileText, AlertTriangle, Package, Sparkles, Leaf, Zap, Shield, TrendingUp, Award, CreditCard } from 'lucide-react';
 
-interface HomeProps {
-  onNavigate: (page: string) => void;
-}
-
-export function Home({ onNavigate }: HomeProps) {
+export function Home() {
+  const navigate = useNavigate();
   const modules = [
     {
       id: 'supplies',
@@ -102,7 +100,7 @@ export function Home({ onNavigate }: HomeProps) {
           </p>
           <div className="mt-8 flex justify-center gap-4">
             <button
-              onClick={() => onNavigate('supplies')}
+              onClick={() => navigate('/supplies')}
               className="px-8 py-4 gradient-green text-white rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-105"
             >
               立即开始 →
@@ -125,7 +123,7 @@ export function Home({ onNavigate }: HomeProps) {
             return (
               <div
                 key={module.id}
-                onClick={() => onNavigate(module.id)}
+                onClick={() => navigate(`/${module.id}`)}
                 className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden card-hover"
               >
                 <div className="absolute top-4 right-4 text-6xl opacity-10 group-hover:opacity-20 transition-opacity">
@@ -376,7 +374,7 @@ export function Home({ onNavigate }: HomeProps) {
             加入我们，让科技为农业插上腾飞的翅膀
           </p>
           <button
-            onClick={() => onNavigate('auth')}
+            onClick={() => navigate('/auth')}
             className="px-10 py-4 bg-white text-green-600 rounded-full font-bold text-lg hover:bg-green-50 transition-all hover:scale-105 shadow-lg"
           >
             立即注册，免费体验

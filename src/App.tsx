@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { Layout } from './components/Layout';
@@ -13,41 +13,27 @@ import { ProductSales } from './pages/ProductSales';
 import { ShoppingCart } from './pages/ShoppingCart';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return <Home onNavigate={setCurrentPage} />;
-      case 'auth':
-        return <Auth onNavigate={setCurrentPage} />;
-      case 'supplies':
-        return <AgriculturalSupplies />;
-      case 'machinery':
-        return <MachineryRental />;
-      case 'maintenance':
-        return <MachineryMaintenance />;
-      case 'prescription':
-        return <PrescriptionFarming />;
-      case 'pest-control':
-        return <PestControl />;
-      case 'sales':
-        return <ProductSales />;
-      case 'cart':
-        return <ShoppingCart />;
-      default:
-        return <Home onNavigate={setCurrentPage} />;
-    }
-  };
-
   return (
-    <ToastProvider>
-      <AuthProvider>
-        <Layout currentPage={currentPage} onNavigate={setCurrentPage}>
-          {renderPage()}
-        </Layout>
-      </AuthProvider>
-    </ToastProvider>
+    <HashRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <Layout>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/supplies" element={<AgriculturalSupplies />} />
+              <Route path="/machinery" element={<MachineryRental />} />
+              <Route path="/maintenance" element={<MachineryMaintenance />} />
+              <Route path="/prescription" element={<PrescriptionFarming />} />
+              <Route path="/pest-control" element={<PestControl />} />
+              <Route path="/sales" element={<ProductSales />} />
+              <Route path="/cart" element={<ShoppingCart />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Layout>
+        </AuthProvider>
+      </ToastProvider>
+    </HashRouter>
   );
 }
 

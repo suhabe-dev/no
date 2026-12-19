@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
-interface AuthProps {
-  onNavigate: (page: string) => void;
-}
-
-export function Auth({ onNavigate }: AuthProps) {
+export function Auth() {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,7 +25,7 @@ export function Auth({ onNavigate }: AuthProps) {
       } else {
         await signUp(email, password, fullName, phone);
       }
-      onNavigate('home');
+      navigate('/');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '操作失败，请重试');
     } finally {

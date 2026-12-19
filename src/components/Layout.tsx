@@ -1,31 +1,32 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 interface LayoutProps {
   children: React.ReactNode;
-  currentPage: string;
-  onNavigate: (page: string) => void;
 }
 
-export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
+export function Layout({ children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const navItems = [
-    { id: 'home', label: '首页' },
-    { id: 'supplies', label: '农资供应' },
-    { id: 'machinery', label: '农机租赁' },
-    { id: 'maintenance', label: '维护检测' },
-    { id: 'prescription', label: '作业处方' },
-    { id: 'pest-control', label: '灾虫害预警' },
-    { id: 'sales', label: '农产品销售' },
+    { path: '/', label: '首页' },
+    { path: '/supplies', label: '农资供应' },
+    { path: '/machinery', label: '农机租赁' },
+    { path: '/maintenance', label: '维护检测' },
+    { path: '/prescription', label: '作业处方' },
+    { path: '/pest-control', label: '灾虫害预警' },
+    { path: '/sales', label: '农产品销售' },
   ];
 
   const handleSignOut = async () => {
     try {
       await signOut();
-      onNavigate('home');
+      navigate('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
@@ -36,7 +37,7 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
       <nav className="glass-effect shadow-lg sticky top-0 z-50 border-b border-green-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center cursor-pointer group" onClick={() => onNavigate('home')}>
+            <div className="flex items-center cursor-pointer group" onClick={() => navigate('/')}>
               <div className="relative">
                 <Sprout className="h-10 w-10 text-green-600 group-hover:text-green-700 transition-colors" />
                 <Sparkles className="h-4 w-4 text-amber-500 absolute -top-1 -right-1 animate-pulse-slow" />
@@ -50,10 +51,10 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
             <div className="hidden md:flex space-x-2">
               {navItems.map((item) => (
                 <button
-                  key={item.id}
-                  onClick={() => onNavigate(item.id)}
+                  key={item.path}
+                  onClick={() => navigate(item.path)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                    currentPage === item.id
+                    location.pathname === item.path
                       ? 'gradient-green text-white shadow-md'
                       : 'text-gray-700 hover:bg-green-100 hover:text-green-700'
                   }`}
@@ -66,7 +67,7 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
             <div className="hidden md:flex items-center space-x-3">
               {user && (
                 <button
-                  onClick={() => onNavigate('cart')}
+                  onClick={() => navigate('/cart')}
                   className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
                 >
                   <ShoppingCart className="h-5 w-5" />
@@ -89,7 +90,7 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
                 </>
               ) : (
                 <button
-                  onClick={() => onNavigate('auth')}
+                  onClick={() => navigate('/auth')}
                   className="flex items-center px-5 py-2 rounded-lg gradient-blue text-white transition-all hover:scale-105 shadow-md"
                 >
                   <User className="h-4 w-4 mr-2" />
@@ -112,13 +113,13 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
             <div className="px-2 pt-2 pb-3 space-y-1">
               {navItems.map((item) => (
                 <button
-                  key={item.id}
+                  key={item.path}
                   onClick={() => {
-                    onNavigate(item.id);
+                    navigate(item.path);
                     setMenuOpen(false);
                   }}
                   className={`w-full text-left px-4 py-3 rounded-lg text-base font-medium transition-all ${
-                    currentPage === item.id
+                    location.pathname === item.path
                       ? 'gradient-green text-white shadow-md'
                       : 'text-gray-700 hover:bg-green-100'
                   }`}
@@ -136,7 +137,7 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
               ) : (
                 <button
                   onClick={() => {
-                    onNavigate('auth');
+                    navigate('/auth');
                     setMenuOpen(false);
                   }}
                   className="w-full text-left px-4 py-3 rounded-lg text-base font-medium gradient-blue text-white shadow-md"
@@ -169,13 +170,13 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
             <div>
               <h3 className="font-bold text-gray-800 mb-4">快速链接</h3>
               <div className="space-y-2">
-                <button onClick={() => onNavigate('supplies')} className="block text-sm text-gray-600 hover:text-green-600 transition-colors">
+                <button onClick={() => navigate('/supplies')} className="block text-sm text-gray-600 hover:text-green-600 transition-colors">
                   农资供应
                 </button>
-                <button onClick={() => onNavigate('machinery')} className="block text-sm text-gray-600 hover:text-green-600 transition-colors">
+                <button onClick={() => navigate('/machinery')} className="block text-sm text-gray-600 hover:text-green-600 transition-colors">
                   农机租赁
                 </button>
-                <button onClick={() => onNavigate('pest-control')} className="block text-sm text-gray-600 hover:text-green-600 transition-colors">
+                <button onClick={() => navigate('/pest-control')} className="block text-sm text-gray-600 hover:text-green-600 transition-colors">
                   灾虫害预警
                 </button>
               </div>
