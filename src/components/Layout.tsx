@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 interface LayoutProps {
@@ -66,13 +66,22 @@ export function Layout({ children }: LayoutProps) {
 
             <div className="hidden md:flex items-center space-x-3">
               {user && (
-                <button
-                  onClick={() => navigate('/cart')}
-                  className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
-                >
-                  <ShoppingCart className="h-5 w-5" />
-                  <span className="ml-2 text-sm font-medium">购物车</span>
-                </button>
+                <>
+                  <button
+                    onClick={() => navigate('/orders')}
+                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
+                  >
+                    <Package className="h-5 w-5" />
+                    <span className="ml-2 text-sm font-medium">我的订单</span>
+                  </button>
+                  <button
+                    onClick={() => navigate('/cart')}
+                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
+                  >
+                    <ShoppingCart className="h-5 w-5" />
+                    <span className="ml-2 text-sm font-medium">购物车</span>
+                  </button>
+                </>
               )}
               {user ? (
                 <>

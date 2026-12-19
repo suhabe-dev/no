@@ -11,6 +11,8 @@ import { PrescriptionFarming } from './pages/PrescriptionFarming';
 import { PestControl } from './pages/PestControl';
 import { ProductSales } from './pages/ProductSales';
 import { ShoppingCart } from './pages/ShoppingCart';
+import { Checkout } from './pages/Checkout';
+import { Orders } from './pages/Orders';
 
 function App() {
   return (
@@ -28,6 +30,8 @@ function App() {
               <Route path="/pest-control" element={<PestControl />} />
               <Route path="/sales" element={<ProductSales />} />
               <Route path="/cart" element={<ShoppingCart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/orders" element={<Orders />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

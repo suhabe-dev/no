@@ -51,7 +51,11 @@ npm run dev
 supabase db push
 ```
 
-> 注意：迁移目录当前存在重复脚本（20251022 批次是 20251013~17 批次的副本），重复执行可能报错。详见项目代码审查记录。
+> 说明：重复迁移脚本（20251022 批次）已清理，迁移目录当前均为唯一文件。以下两个迁移新增于审查之后，需手动在 SQL Editor 执行：
+>
+> - `20251217120000_add_to_cart_function.sql` — 购物车原子加购 RPC
+> - `20251218120000_secure_credit_verification.sql` — 实名认证收紧（执行后未审核用户无法租车）
+> - `20251219120000_create_orders_and_checkout.sql` — 订单表 + 原子结算 RPC（结算功能依赖此迁移）
 
 ## 可用脚本
 
@@ -63,9 +67,18 @@ supabase db push
 | `npm run lint` | ESLint 检查 |
 | `npm run typecheck` | TypeScript 类型检查 |
 
+## 订单与结算
+
+农资购物车已补齐下单闭环：`购物车 → 确认订单(/checkout) → 我的订单(/orders)`。
+
+- 结算通过数据库函数 `checkout_from_cart` 在一个事务内完成「校验库存 → 写入订单和明细 → 扣减库存 → 清空购物车」，避免并发超卖。
+- 订单明细记录下单时的商品名/单价快照，历史订单不受商品后续改价影响。
+- 用户只能查看自己的订单；订单状态由后台流转，前端不可自改。
+- 当前支付方式为**货到付款**，在线支付尚未接入。
+
 ## Edge Functions
 
-`supabase/functions/` 下有两个 Deno Edge Function：
+`supabase/functions/` 下有三个 Deno Edge Function：
 
 | 函数 | 说明 |
 |------|------|
