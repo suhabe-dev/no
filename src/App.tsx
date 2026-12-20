@@ -15,6 +15,7 @@ import { Checkout } from './pages/Checkout';
 import { Orders } from './pages/Orders';
 import { AdminReview } from './pages/AdminReview';
 import { AdminOrders } from './pages/AdminOrders';
+import { Notifications } from './pages/Notifications';
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
               <Route path="/cart" element={<ShoppingCart />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/orders" element={<Orders />} />
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="/admin" element={<AdminReview />} />
               <Route path="/admin/orders" element={<AdminOrders />} />
               <Route path="*" element={<Navigate to="/" replace />} />

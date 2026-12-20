@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { NotificationBell } from './NotificationBell';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -67,6 +68,7 @@ export function Layout({ children }: LayoutProps) {
             <div className="hidden md:flex items-center space-x-3">
               {user && (
                 <>
+                  <NotificationBell />
                   {isAdmin && (
                     <>
                       <button
@@ -156,6 +158,12 @@ export function Layout({ children }: LayoutProps) {
               ))}
               {user && (
                 <>
+                  <button
+                    onClick={() => { navigate('/notifications'); setMenuOpen(false); }}
+                    className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
+                  >
+                    消息通知
+                  </button>
                   <button
                     onClick={() => { navigate('/cart'); setMenuOpen(false); }}
                     className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
