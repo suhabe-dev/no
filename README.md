@@ -51,11 +51,33 @@ npm run dev
 supabase db push
 ```
 
-> 说明：重复迁移脚本（20251022 批次）已清理，迁移目录当前均为唯一文件。以下两个迁移新增于审查之后，需手动在 SQL Editor 执行：
->
-> - `20251217120000_add_to_cart_function.sql` — 购物车原子加购 RPC
-> - `20251218120000_secure_credit_verification.sql` — 实名认证收紧（执行后未审核用户无法租车）
-> - `20251219120000_create_orders_and_checkout.sql` — 订单表 + 原子结算 RPC（结算功能依赖此迁移）
+> 说明：重复迁移脚本（20251022 批次）已清理，迁移目录当前均为唯一文件。
+
+### 5. 迁移自检（强烈建议）
+
+`supabase/migrations/` 下现有 20 个迁移。为了防止「代码写了但迁移没执行」导致功能静默失效，项目提供了只读自检脚本：
+
+1. 打开 Supabase SQL Editor
+2. 整段粘贴 `supabase/verify_migrations.sql` 并运行
+3. 查看 Messages 面板的 NOTICE 输出，每个迁移会显示 `[OK]` 或 `[缺失]`，末尾列出**需要补跑的迁移清单**
+
+脚本只做查询、不修改数据，可反复运行。若显示缺失，按文件名顺序在 SQL Editor 补跑对应迁移即可。
+
+近期新增、需重点确认已执行的迁移：
+
+| 迁移 | 支撑功能 |
+|------|----------|
+| `20251217120000_add_to_cart_function.sql` | 购物车原子加购 RPC |
+| `20251218120000_secure_credit_verification.sql` | 实名认证收紧 |
+| `20251219120000_create_orders_and_checkout.sql` | 订单表 + 原子结算 RPC |
+| `20251219130000_admin_verification_review.sql` | 管理员审核后台 |
+| `20251220120000_order_status_flow.sql` | 订单状态流转 + 库存回滚 |
+| `20251220130000_notifications.sql` | 站内信通知 |
+| `20251220140000_verification_notifications.sql` | 审核结果通知 |
+| `20251220150000_product_reviews.sql` | 商品评价 |
+| `20251220160000_rental_flow.sql` | 农机租赁闭环 |
+| `20251220170000_repair_order_flow.sql` | 维修工单闭环 |
+| `20251220180000_favorites.sql` | 收藏系统 |
 
 ## 可用脚本
 
