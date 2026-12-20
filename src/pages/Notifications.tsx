@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import {
-  Loader, Bell, Package, CheckCircle2, Info,
+  Loader, Bell, Package, CheckCircle2, XCircle, Info,
   CheckCheck, Inbox, ArrowLeft,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -151,7 +151,9 @@ export function Notifications() {
       ) : (
         <div className="bg-white rounded-xl shadow-md overflow-hidden">
           {items.map((n) => {
-            const Icon = TYPE_ICON[n.type] || Info;
+            const isFailedVerification =
+              n.type === 'verification' && n.title.includes('未通过');
+            const Icon = isFailedVerification ? XCircle : (TYPE_ICON[n.type] || Info);
             return (
               <button
                 key={n.id}
@@ -161,7 +163,9 @@ export function Notifications() {
                 }`}
               >
                 <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  n.type === 'order' ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'
+                  isFailedVerification
+                    ? 'bg-red-100 text-red-600'
+                    : n.type === 'order' ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'
                 }`}>
                   <Icon className="h-5 w-5" />
                 </div>
