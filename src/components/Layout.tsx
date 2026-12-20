@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
@@ -85,6 +85,13 @@ export function Layout({ children }: LayoutProps) {
                         <ClipboardList className="h-5 w-5" />
                         <span className="ml-2 text-sm font-medium">订单管理</span>
                       </button>
+                      <button
+                        onClick={() => navigate('/admin/rentals')}
+                        className="flex items-center px-4 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition-all hover:scale-105"
+                      >
+                        <Tractor className="h-5 w-5" />
+                        <span className="ml-2 text-sm font-medium">租赁管理</span>
+                      </button>
                     </>
                   )}
                   <button
@@ -93,6 +100,13 @@ export function Layout({ children }: LayoutProps) {
                   >
                     <Package className="h-5 w-5" />
                     <span className="ml-2 text-sm font-medium">我的订单</span>
+                  </button>
+                  <button
+                    onClick={() => navigate('/my-rentals')}
+                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
+                  >
+                    <Tractor className="h-5 w-5" />
+                    <span className="ml-2 text-sm font-medium">我的租赁</span>
                   </button>
                   <button
                     onClick={() => navigate('/cart')}
@@ -176,6 +190,12 @@ export function Layout({ children }: LayoutProps) {
                   >
                     我的订单
                   </button>
+                  <button
+                    onClick={() => { navigate('/my-rentals'); setMenuOpen(false); }}
+                    className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
+                  >
+                    我的租赁
+                  </button>
                   {isAdmin && (
                     <>
                       <button
@@ -189,6 +209,12 @@ export function Layout({ children }: LayoutProps) {
                         className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
                       >
                         订单管理
+                      </button>
+                      <button
+                        onClick={() => { navigate('/admin/rentals'); setMenuOpen(false); }}
+                        className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-orange-700 bg-orange-50 hover:bg-orange-100"
+                      >
+                        租赁管理
                       </button>
                     </>
                   )}
