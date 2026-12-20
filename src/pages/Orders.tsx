@@ -3,7 +3,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { Loader, Package, ArrowLeft, Box } from 'lucide-react';
+import {
+  Loader, Package, ArrowLeft, Box, CheckCircle2, XCircle,
+} from 'lucide-react';
 
 interface OrderItem {
   id: string;
@@ -26,7 +28,11 @@ interface Order {
   shipping_address: string;
   notes: string | null;
   payment_method: string;
+  admin_note: string | null;
   created_at: string;
+  shipped_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
   order_items: OrderItem[];
 }
 
@@ -51,6 +57,7 @@ export function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [processing, setProcessing] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -70,7 +77,8 @@ export function Orders() {
         .select(`
           id, order_no, status, total_amount,
           recipient_name, recipient_phone, shipping_address,
-          notes, payment_method, created_at,
+          notes, payment_method, admin_note, created_at,
+          shipped_at, completed_at, cancelled_at,
           order_items(
             id, product_name, product_specifications, image_url,
             unit, unit_price, quantity, subtotal
@@ -89,12 +97,79 @@ export function Orders() {
     }
   };
 
+  const handleCancel = async (id: string) => {
+    setProcessing(id);
+    try {
+      const { error } = await supabase.rpc('cancel_order', { p_order_id: id });
+      if (error) throw error;
+      toast.success('订单已取消，占用的库存已退回');
+      fetchOrders();
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      toast.error('取消失败：' + message);
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const handleConfirmReceipt = async (id: string) => {
+    setProcessing(id);
+    try {
+      const { error } = await supabase.rpc('confirm_receipt', { p_order_id: id });
+      if (error) throw error;
+      toast.success('已确认收货，订单完成');
+      fetchOrders();
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      toast.error('操作失败：' + message);
+    } finally {
+      setProcessing(null);
+    }
+  };
+
   const formatDate = (iso: string) => {
     const d = new Date(iso);
     return d.toLocaleString('zh-CN', {
       year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit',
     });
+  };
+
+  // 状态进度：已下单 → 已发货 → 已完成（取消单显示取消节点）
+  const renderTimeline = (order: Order) => {
+    const cancelled = order.status === 'cancelled';
+    const steps = cancelled
+      ? [
+          { label: '已下单', done: true, date: formatDate(order.created_at) },
+          { label: '已取消', done: true, date: order.cancelled_at ? formatDate(order.cancelled_at) : '' },
+        ]
+      : [
+          { label: '已下单', done: true, date: formatDate(order.created_at) },
+          { label: '已发货', done: !!order.shipped_at, date: order.shipped_at ? formatDate(order.shipped_at) : '' },
+          { label: '已完成', done: !!order.completed_at, date: order.completed_at ? formatDate(order.completed_at) : '' },
+        ];
+    return (
+      <div className="flex items-start py-1">
+        {steps.map((step, i) => (
+          <div key={step.label} className="flex items-center flex-1 last:flex-none">
+            <div className="flex flex-col items-center">
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs ${
+                step.done ? (cancelled ? 'bg-gray-500' : 'bg-green-600') : 'bg-gray-200'
+              }`}>
+                {step.done ? <CheckCircle2 className="h-4 w-4" /> : <span className="w-2 h-2 rounded-full bg-gray-400" />}
+              </div>
+              <span className={`text-xs mt-1 whitespace-nowrap ${step.done ? 'text-gray-700' : 'text-gray-400'}`}>
+                {step.label}
+              </span>
+              <span className="text-xs text-gray-400">{step.date}</span>
+            </div>
+            {i < steps.length - 1 && (
+              <div className={`flex-1 h-0.5 mx-2 mt-[-14px] ${steps[i + 1].done ? 'bg-green-500' : 'bg-gray-200'}`} />
+            )}
+          </div>
+        ))}
+      </div>
+    );
   };
 
   if (!user) {
@@ -179,6 +254,9 @@ export function Orders() {
                   </span>
                 </div>
 
+                {/* 状态进度 */}
+                <div className="px-6 pt-4">{renderTimeline(order)}</div>
+
                 {/* 商品明细 */}
                 <div className="px-6 py-4 space-y-3">
                   {order.order_items.map((item) => (
@@ -222,10 +300,38 @@ export function Orders() {
                     {order.notes && (
                       <p><span className="text-gray-500">备注：</span>{order.notes}</p>
                     )}
+                    {order.admin_note && (
+                      <p><span className="text-gray-500">物流备注：</span>{order.admin_note}</p>
+                    )}
                   </div>
                   <div className="text-right">
                     <span className="text-gray-500 text-sm mr-2">实付</span>
                     <span className="text-2xl font-bold text-green-600">¥{order.total_amount.toFixed(2)}</span>
+                    <div className="flex flex-wrap gap-2 justify-end mt-3">
+                      {order.status === 'shipped' && (
+                        <button
+                          onClick={() => handleConfirmReceipt(order.id)}
+                          disabled={processing === order.id}
+                          className="flex items-center gap-1 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+                        >
+                          {processing === order.id ? <Loader className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                          确认收货
+                        </button>
+                      )}
+                      {(order.status === 'pending' || order.status === 'paid') && (
+                        <button
+                          onClick={async () => {
+                            if (await toast.confirm('确定取消该订单？占用的库存会退回。')) {
+                              handleCancel(order.id);
+                            }
+                          }}
+                          disabled={processing === order.id}
+                          className="flex items-center gap-1 px-4 py-2 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-50 text-sm font-medium transition-colors"
+                        >
+                          <XCircle className="h-4 w-4" /> 取消订单
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

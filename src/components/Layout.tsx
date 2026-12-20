@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 interface LayoutProps {
@@ -68,13 +68,22 @@ export function Layout({ children }: LayoutProps) {
               {user && (
                 <>
                   {isAdmin && (
-                    <button
-                      onClick={() => navigate('/admin')}
-                      className="flex items-center px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all hover:scale-105"
-                    >
-                      <ShieldCheck className="h-5 w-5" />
-                      <span className="ml-2 text-sm font-medium">审核管理</span>
-                    </button>
+                    <>
+                      <button
+                        onClick={() => navigate('/admin')}
+                        className="flex items-center px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all hover:scale-105"
+                      >
+                        <ShieldCheck className="h-5 w-5" />
+                        <span className="ml-2 text-sm font-medium">实名审核</span>
+                      </button>
+                      <button
+                        onClick={() => navigate('/admin/orders')}
+                        className="flex items-center px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all hover:scale-105"
+                      >
+                        <ClipboardList className="h-5 w-5" />
+                        <span className="ml-2 text-sm font-medium">订单管理</span>
+                      </button>
+                    </>
                   )}
                   <button
                     onClick={() => navigate('/orders')}
@@ -160,12 +169,20 @@ export function Layout({ children }: LayoutProps) {
                     我的订单
                   </button>
                   {isAdmin && (
-                    <button
-                      onClick={() => { navigate('/admin'); setMenuOpen(false); }}
-                      className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-amber-700 bg-amber-50 hover:bg-amber-100"
-                    >
-                      审核管理
-                    </button>
+                    <>
+                      <button
+                        onClick={() => { navigate('/admin'); setMenuOpen(false); }}
+                        className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-amber-700 bg-amber-50 hover:bg-amber-100"
+                      >
+                        实名审核
+                      </button>
+                      <button
+                        onClick={() => { navigate('/admin/orders'); setMenuOpen(false); }}
+                        className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+                      >
+                        订单管理
+                      </button>
+                    </>
                   )}
                 </>
               )}
