@@ -4,11 +4,12 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import {
-  Loader, Package, ArrowLeft, Box, CheckCircle2, XCircle,
+  Loader, Package, ArrowLeft, Box, CheckCircle2, XCircle, Star,
 } from 'lucide-react';
 
 interface OrderItem {
   id: string;
+  product_id: string;
   product_name: string;
   product_specifications: string | null;
   image_url: string | null;
@@ -58,6 +59,15 @@ export function Orders() {
   const [loading, setLoading] = useState(true);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
+  const [reviewedKeys, setReviewedKeys] = useState<Set<string>>(new Set());
+  const [reviewTarget, setReviewTarget] = useState<{
+    orderId: string;
+    productId: string;
+    productName: string;
+  } | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewContent, setReviewContent] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -80,7 +90,7 @@ export function Orders() {
           notes, payment_method, admin_note, created_at,
           shipped_at, completed_at, cancelled_at,
           order_items(
-            id, product_name, product_specifications, image_url,
+            id, product_id, product_name, product_specifications, image_url,
             unit, unit_price, quantity, subtotal
           )
         `)
@@ -89,6 +99,14 @@ export function Orders() {
 
       if (error) throw error;
       setOrders((data || []) as unknown as Order[]);
+
+      // 查询当前用户已评价的 (order_id:product_id)，避免重复评价
+      const { data: reviews } = await supabase
+        .from('product_reviews')
+        .select('order_id, product_id')
+        .eq('user_id', user!.id);
+      const keys = new Set((reviews || []).map((r) => `${r.order_id}:${r.product_id}`));
+      setReviewedKeys(keys);
     } catch (error) {
       console.error('Error fetching orders:', error);
       toast.error('加载订单失败');
@@ -124,6 +142,34 @@ export function Orders() {
       toast.error('操作失败：' + message);
     } finally {
       setProcessing(null);
+    }
+  };
+
+  const openReview = (orderId: string, productId: string, productName: string) => {
+    setReviewTarget({ orderId, productId, productName });
+    setReviewRating(5);
+    setReviewContent('');
+  };
+
+  const handleSubmitReview = async () => {
+    if (!reviewTarget) return;
+    setSubmittingReview(true);
+    try {
+      const { error } = await supabase.rpc('submit_review', {
+        p_product_id: reviewTarget.productId,
+        p_order_id: reviewTarget.orderId,
+        p_rating: reviewRating,
+        p_content: reviewContent || null,
+      });
+      if (error) throw error;
+      toast.success('评价提交成功，感谢您的反馈');
+      setReviewedKeys((prev) => new Set(prev).add(`${reviewTarget.orderId}:${reviewTarget.productId}`));
+      setReviewTarget(null);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      toast.error('提交失败：' + message);
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -279,6 +325,20 @@ export function Orders() {
                         <p className="text-sm text-gray-500">
                           ¥{item.unit_price} × {item.quantity} {item.unit || ''}
                         </p>
+                        {order.status === 'completed' && (
+                          reviewedKeys.has(`${order.id}:${item.product_id}`) ? (
+                            <span className="inline-flex items-center gap-1 text-xs text-green-600 mt-1">
+                              <CheckCircle2 className="h-3.5 w-3.5" /> 已评价
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => openReview(order.id, item.product_id, item.product_name)}
+                              className="inline-flex items-center gap-1 text-xs text-orange-600 hover:text-orange-700 mt-1 transition-colors"
+                            >
+                              <Star className="h-3.5 w-3.5" /> 评价
+                            </button>
+                          )
+                        )}
                       </div>
                     </div>
                   ))}
@@ -337,6 +397,70 @@ export function Orders() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* 评价弹窗 */}
+      {reviewTarget && (
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-1">评价商品</h3>
+            <p className="text-sm text-gray-500 mb-5 truncate">{reviewTarget.productName}</p>
+
+            <div className="mb-5">
+              <p className="text-sm font-medium text-gray-700 mb-2">星级评分</p>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setReviewRating(star)}
+                    aria-label={`${star} 星`}
+                    className="transition-transform hover:scale-110"
+                  >
+                    <Star
+                      className={`h-8 w-8 ${
+                        star <= reviewRating
+                          ? 'text-yellow-400 fill-yellow-400'
+                          : 'text-gray-300'
+                      }`}
+                    />
+                  </button>
+                ))}
+                <span className="ml-2 self-center text-sm text-gray-600">{reviewRating}.0 分</span>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <p className="text-sm font-medium text-gray-700 mb-2">评价内容（选填）</p>
+              <textarea
+                value={reviewContent}
+                onChange={(e) => setReviewContent(e.target.value)}
+                placeholder="说说商品质量、使用效果，帮助其他农户参考..."
+                rows={4}
+                maxLength={500}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none resize-none"
+              />
+              <p className="text-xs text-gray-400 text-right mt-1">{reviewContent.length}/500</p>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={handleSubmitReview}
+                disabled={submittingReview}
+                className="flex-1 flex items-center justify-center gap-1 px-5 py-2.5 rounded-lg gradient-green text-white font-medium transition-all disabled:opacity-50"
+              >
+                {submittingReview ? <Loader className="h-4 w-4 animate-spin" /> : <Star className="h-4 w-4" />}
+                提交评价
+              </button>
+              <button
+                onClick={() => setReviewTarget(null)}
+                disabled={submittingReview}
+                className="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              >
+                取消
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

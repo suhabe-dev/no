@@ -22,6 +22,15 @@ interface Supply {
   stock_quantity: number;
   unit: string;
   rating: number;
+  review_count: number;
+}
+
+interface Review {
+  id: string;
+  rating: number;
+  content: string | null;
+  created_at: string;
+  user: { full_name: string } | null;
 }
 
 export function AgriculturalSupplies() {
@@ -33,6 +42,9 @@ export function AgriculturalSupplies() {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<Supply | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
 
   const categories = [
     { id: 'all', label: '全部产品' },
@@ -106,6 +118,27 @@ export function AgriculturalSupplies() {
       toast.error('加入购物车失败：' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setAddingToCart(null);
+    }
+  };
+
+  const openReviews = async (supply: Supply) => {
+    setReviewTarget(supply);
+    setLoadingReviews(true);
+    setReviews([]);
+    try {
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .select('id, rating, content, created_at, user:users(full_name)')
+        .eq('product_id', supply.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      setReviews((data || []) as unknown as Review[]);
+    } catch (error) {
+      console.error('Error fetching reviews:', error);
+      toast.error('加载评价失败');
+    } finally {
+      setLoadingReviews(false);
     }
   };
 
@@ -212,9 +245,14 @@ export function AgriculturalSupplies() {
                 <div className="flex items-center gap-1 mb-2">
                   <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
                   <span className="text-sm font-medium text-gray-700">{supply.rating || 4.5}</span>
-                  <span className="text-xs text-gray-400 ml-1">
-                    ({categories.find(c => c.id === supply.category)?.label})
-                  </span>
+                  <button
+                    onClick={() => openReviews(supply)}
+                    className="text-xs text-blue-600 hover:text-blue-700 hover:underline ml-1 transition-colors"
+                  >
+                    {(supply.review_count || 0) > 0
+                      ? `${supply.review_count} 条评价`
+                      : categories.find(c => c.id === supply.category)?.label}
+                  </button>
                 </div>
 
                 <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2 min-h-[3.5rem]">
@@ -291,6 +329,80 @@ export function AgriculturalSupplies() {
         <p>图片为示意，产品细节请参考文字描述</p>
         <p>部分产品和功能请登录后查看使用</p>
       </div>
+
+      {/* 评价列表弹窗 */}
+      {reviewTarget && (
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[80vh] flex flex-col">
+            <div className="px-6 py-5 border-b flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">商品评价</h3>
+                <p className="text-sm text-gray-500 mt-1 truncate max-w-sm">{reviewTarget.name}</p>
+                <div className="flex items-center gap-1 mt-2">
+                  <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                  <span className="font-semibold text-gray-800">{reviewTarget.rating || 4.5}</span>
+                  <span className="text-xs text-gray-400">· {reviews.length} 条评价</span>
+                </div>
+              </div>
+              <button
+                onClick={() => setReviewTarget(null)}
+                className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+                aria-label="关闭"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              {loadingReviews ? (
+                <div className="flex justify-center py-10">
+                  <Loader className="h-6 w-6 animate-spin text-green-600" />
+                </div>
+              ) : reviews.length === 0 ? (
+                <div className="py-12 text-center">
+                  <Star className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+                  <p className="text-sm text-gray-400">暂无评价，下单完成后欢迎来评价</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {reviews.map((r) => (
+                    <div key={r.id} className="border-b border-gray-100 last:border-0 pb-4 last:pb-0">
+                      <div className="flex items-center justify-between gap-3 mb-1.5">
+                        <span className="text-sm font-medium text-gray-800">
+                          {r.user?.full_name || '匿名用户'}
+                        </span>
+                        <span className="text-xs text-gray-400">
+                          {new Date(r.created_at).toLocaleDateString('zh-CN')}
+                        </span>
+                      </div>
+                      <div className="flex gap-0.5 mb-1.5">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            className={`h-3.5 w-3.5 ${
+                              s <= r.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {r.content && <p className="text-sm text-gray-600 whitespace-pre-wrap">{r.content}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 py-4 border-t text-center">
+              <button
+                onClick={() => setReviewTarget(null)}
+                className="px-6 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                关闭
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
