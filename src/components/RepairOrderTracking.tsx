@@ -44,7 +44,7 @@ interface RepairItem {
   total_price: number;
 }
 
-export function RepairOrderTracking() {
+export function RepairOrderTracking({ highlightOrderId }: { highlightOrderId?: string | null } = {}) {
   const { user } = useAuth();
   const [orders, setOrders] = useState<RepairOrder[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<RepairOrder | null>(null);
@@ -78,7 +78,10 @@ export function RepairOrderTracking() {
       if (error) throw error;
       setOrders(data || []);
       if (data && data.length > 0) {
-        setSelectedOrder(data[0]);
+        const highlighted = highlightOrderId
+          ? data.find((o) => o.id === highlightOrderId)
+          : null;
+        setSelectedOrder(highlighted || data[0]);
       }
     } catch (error) {
       console.error('Error fetching orders:', error);

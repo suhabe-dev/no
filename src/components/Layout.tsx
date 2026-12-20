@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
@@ -91,6 +91,13 @@ export function Layout({ children }: LayoutProps) {
                       >
                         <Tractor className="h-5 w-5" />
                         <span className="ml-2 text-sm font-medium">租赁管理</span>
+                      </button>
+                      <button
+                        onClick={() => navigate('/admin/repairs')}
+                        className="flex items-center px-4 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all hover:scale-105"
+                      >
+                        <Wrench className="h-5 w-5" />
+                        <span className="ml-2 text-sm font-medium">维修工单</span>
                       </button>
                     </>
                   )}
@@ -215,6 +222,12 @@ export function Layout({ children }: LayoutProps) {
                         className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-orange-700 bg-orange-50 hover:bg-orange-100"
                       >
                         租赁管理
+                      </button>
+                      <button
+                        onClick={() => { navigate('/admin/repairs'); setMenuOpen(false); }}
+                        className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-rose-700 bg-rose-50 hover:bg-rose-100"
+                      >
+                        维修工单
                       </button>
                     </>
                   )}

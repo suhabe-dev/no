@@ -18,6 +18,7 @@ import { AdminOrders } from './pages/AdminOrders';
 import { Notifications } from './pages/Notifications';
 import { MyRentals } from './pages/MyRentals';
 import { AdminRentals } from './pages/AdminRentals';
+import { AdminRepairs } from './pages/AdminRepairs';
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
               <Route path="/admin" element={<AdminReview />} />
               <Route path="/admin/orders" element={<AdminOrders />} />
               <Route path="/admin/rentals" element={<AdminRentals />} />
+              <Route path="/admin/repairs" element={<AdminRepairs />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

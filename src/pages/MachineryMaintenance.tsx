@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Wrench, Hammer, FileText } from 'lucide-react';
 import { MaintenancePackages } from '../components/MaintenancePackages';
 import { RepairOrderForm } from '../components/RepairOrderForm';
@@ -7,8 +8,15 @@ import { RepairOrderTracking } from '../components/RepairOrderTracking';
 type TabType = 'packages' | 'repair' | 'tracking';
 
 export function MachineryMaintenance() {
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState<TabType>('packages');
-  const [, setSelectedOrderId] = useState<string | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const state = location.state as { highlightOrderId?: string; tab?: string } | null;
+    if (state?.tab === 'tracking') setActiveTab('tracking');
+    if (state?.highlightOrderId) setSelectedOrderId(state.highlightOrderId);
+  }, [location.state]);
 
   const handleOrderCreated = (orderId: string) => {
     setSelectedOrderId(orderId);
@@ -62,7 +70,7 @@ export function MachineryMaintenance() {
         <div className="p-6">
           {activeTab === 'packages' && <MaintenancePackages />}
           {activeTab === 'repair' && <RepairOrderForm onOrderCreated={handleOrderCreated} />}
-          {activeTab === 'tracking' && <RepairOrderTracking />}
+          {activeTab === 'tracking' && <RepairOrderTracking highlightOrderId={selectedOrderId} />}
         </div>
       </div>
     </div>

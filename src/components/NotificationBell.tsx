@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import {
-  Bell, Package, CheckCircle2, XCircle, Info, Tractor,
+  Bell, Package, CheckCircle2, XCircle, Info, Tractor, Wrench,
   Loader, CheckCheck, Inbox,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -16,6 +16,7 @@ interface Notification {
   content: string | null;
   related_order_id: string | null;
   related_rental_id: string | null;
+  related_repair_id: string | null;
   is_read: boolean;
   created_at: string;
 }
@@ -25,6 +26,7 @@ const TYPE_ICON: Record<string, LucideIcon> = {
   verification: CheckCircle2,
   system: Info,
   rental: Tractor,
+  repair: Wrench,
 };
 
 const formatTime = (iso: string) => {
@@ -53,7 +55,7 @@ export function NotificationBell() {
     try {
       const { data, error } = await supabase
         .from('notifications')
-        .select('id, type, title, content, related_order_id, related_rental_id, is_read, created_at')
+        .select('id, type, title, content, related_order_id, related_rental_id, related_repair_id, is_read, created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -108,7 +110,9 @@ export function NotificationBell() {
       }
     }
     setOpen(false);
-    if (n.related_rental_id) {
+    if (n.related_repair_id) {
+      navigate('/maintenance', { state: { highlightOrderId: n.related_repair_id, tab: 'tracking' } });
+    } else if (n.related_rental_id) {
       navigate('/my-rentals', { state: { newRentalId: n.related_rental_id } });
     } else if (n.related_order_id) {
       navigate('/orders', { state: { newOrderId: n.related_order_id } });
@@ -193,6 +197,7 @@ export function NotificationBell() {
                         ? 'bg-red-100 text-red-600'
                         : n.type === 'order' ? 'bg-green-100 text-green-600'
                         : n.type === 'rental' ? 'bg-orange-100 text-orange-600'
+                        : n.type === 'repair' ? 'bg-rose-100 text-rose-600'
                         : 'bg-blue-100 text-blue-600'
                     }`}>
                       <Icon className="h-4 w-4" />
