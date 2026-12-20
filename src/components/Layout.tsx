@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench, Heart } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench, Heart, Search } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
@@ -10,6 +10,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchKeyword, setSearchKeyword] = useState('');
   const { user, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,6 +67,24 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             <div className="hidden md:flex items-center space-x-3">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = searchKeyword.trim();
+                  navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+                  setSearchKeyword('');
+                }}
+                className="relative"
+              >
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  placeholder="全站搜索…"
+                  className="w-44 lg:w-56 pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-shadow"
+                />
+              </form>
               {user && (
                 <>
                   <NotificationBell />
@@ -184,6 +203,13 @@ export function Layout({ children }: LayoutProps) {
                   {item.label}
                 </button>
               ))}
+              <button
+                onClick={() => { navigate('/search'); setMenuOpen(false); }}
+                className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-green-700 bg-green-50 hover:bg-green-100 flex items-center gap-2"
+              >
+                <Search className="h-5 w-5" />
+                全站搜索
+              </button>
               {user && (
                 <>
                   <button

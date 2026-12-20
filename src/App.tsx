@@ -20,6 +20,7 @@ import { MyRentals } from './pages/MyRentals';
 import { AdminRentals } from './pages/AdminRentals';
 import { AdminRepairs } from './pages/AdminRepairs';
 import { Favorites } from './pages/Favorites';
+import { Search } from './pages/Search';
 
 function App() {
   return (
@@ -41,6 +42,7 @@ function App() {
               <Route path="/orders" element={<Orders />} />
               <Route path="/my-rentals" element={<MyRentals />} />
               <Route path="/favorites" element={<Favorites />} />
+              <Route path="/search" element={<Search />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/admin" element={<AdminReview />} />
               <Route path="/admin/orders" element={<AdminOrders />} />
