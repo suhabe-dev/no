@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench, Heart } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
@@ -116,6 +116,13 @@ export function Layout({ children }: LayoutProps) {
                     <span className="ml-2 text-sm font-medium">我的租赁</span>
                   </button>
                   <button
+                    onClick={() => navigate('/favorites')}
+                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
+                  >
+                    <Heart className="h-5 w-5" />
+                    <span className="ml-2 text-sm font-medium">我的收藏</span>
+                  </button>
+                  <button
                     onClick={() => navigate('/cart')}
                     className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
                   >
@@ -202,6 +209,12 @@ export function Layout({ children }: LayoutProps) {
                     className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
                   >
                     我的租赁
+                  </button>
+                  <button
+                    onClick={() => { navigate('/favorites'); setMenuOpen(false); }}
+                    className="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-green-100"
+                  >
+                    我的收藏
                   </button>
                   {isAdmin && (
                     <>

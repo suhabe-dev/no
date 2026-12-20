@@ -19,6 +19,7 @@ import { Notifications } from './pages/Notifications';
 import { MyRentals } from './pages/MyRentals';
 import { AdminRentals } from './pages/AdminRentals';
 import { AdminRepairs } from './pages/AdminRepairs';
+import { Favorites } from './pages/Favorites';
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/my-rentals" element={<MyRentals />} />
+              <Route path="/favorites" element={<Favorites />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/admin" element={<AdminReview />} />
               <Route path="/admin/orders" element={<AdminOrders />} />

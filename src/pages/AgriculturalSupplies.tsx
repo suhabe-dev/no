@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { SearchInput } from '../components/SearchInput';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { ExternalLink, Loader, ShoppingCart, ShoppingBag, Star, Check, Search } from 'lucide-react';
 
 interface Supply {
@@ -255,9 +256,12 @@ export function AgriculturalSupplies() {
                   </button>
                 </div>
 
-                <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2 min-h-[3.5rem]">
-                  {supply.name}
-                </h3>
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h3 className="text-lg font-bold text-gray-900 line-clamp-2 min-h-[3.5rem] flex-1">
+                    {supply.name}
+                  </h3>
+                  <FavoriteButton targetType="supply" targetId={supply.id} size="sm" className="flex-shrink-0" />
+                </div>
 
                 <p className="text-sm text-gray-500 mb-3">
                   规格：{supply.specifications}

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { SearchInput } from '../components/SearchInput';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { Loader, Tractor, Sprout, Wheat, Droplets, MapPin, Clock, Award, Check, Upload, Camera, Search } from 'lucide-react';
 
 interface Machinery {
@@ -430,9 +431,12 @@ export function MachineryRental() {
                 </div>
 
                 <div className="p-5">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">
-                    {machine.name}
-                  </h3>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <h3 className="text-xl font-bold text-gray-900 flex-1">
+                      {machine.name}
+                    </h3>
+                    <FavoriteButton targetType="machinery" targetId={machine.id} size="sm" className="flex-shrink-0" />
+                  </div>
                   <p className="text-gray-600 text-sm mb-4">{machine.description}</p>
 
                   <div className="space-y-3 mb-4">
