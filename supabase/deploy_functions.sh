@@ -22,6 +22,15 @@ PROJECT_REF="rrmtfpmartoebwifxvgb"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# 从本地凭证文件加载（已在 .gitignore 中忽略，不会进 git）
+if [ -f ".deploy.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .deploy.env
+  set +a
+  echo "[i] 已从 .deploy.env 读取凭证"
+fi
+
 # --- 前置检查 ---------------------------------------------------------------
 if ! command -v supabase >/dev/null 2>&1; then
   echo "[×] 未安装 Supabase CLI，请先执行：npm i -g supabase"
