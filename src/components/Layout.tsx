@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench, Heart, Search } from 'lucide-react';
+import { Sprout, Menu, X, User, LogOut, ShoppingCart, Sparkles, Package, ShieldCheck, ClipboardList, Tractor, Wrench, Heart, Search, ChevronDown } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
@@ -10,6 +10,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
   const { user, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ export function Layout({ children }: LayoutProps) {
       <nav className="glass-effect shadow-lg sticky top-0 z-50 border-b border-green-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center cursor-pointer group" onClick={() => navigate('/')}>
+            <div className="flex items-center cursor-pointer group shrink-0" onClick={() => navigate('/')}>
               <div className="relative">
                 <Sprout className="h-10 w-10 text-green-600 group-hover:text-green-700 transition-colors" />
                 <Sparkles className="h-4 w-4 text-amber-500 absolute -top-1 -right-1 animate-pulse-slow" />
@@ -50,12 +51,12 @@ export function Layout({ children }: LayoutProps) {
               </div>
             </div>
 
-            <div className="hidden md:flex space-x-2">
+            <div className="hidden md:flex items-center space-x-1 shrink-0">
               {navItems.map((item) => (
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`whitespace-nowrap shrink-0 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                     location.pathname === item.path
                       ? 'gradient-green text-white shadow-md'
                       : 'text-gray-700 hover:bg-green-100 hover:text-green-700'
@@ -66,7 +67,7 @@ export function Layout({ children }: LayoutProps) {
               ))}
             </div>
 
-            <div className="hidden md:flex items-center space-x-3">
+            <div className="hidden md:flex items-center space-x-3 shrink-0">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -74,7 +75,7 @@ export function Layout({ children }: LayoutProps) {
                   navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
                   setSearchKeyword('');
                 }}
-                className="relative"
+                className="relative hidden lg:block"
               >
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                 <input
@@ -82,92 +83,67 @@ export function Layout({ children }: LayoutProps) {
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   placeholder="全站搜索…"
-                  className="w-44 lg:w-56 pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-shadow"
+                  className="w-40 xl:w-56 pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-shadow"
                 />
               </form>
-              {user && (
-                <>
-                  <NotificationBell />
-                  {isAdmin && (
+              {user && <NotificationBell />}
+              {user ? (
+                <div className="relative">
+                  <button
+                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                    className="flex items-center px-3 py-2 rounded-lg bg-green-50 hover:bg-green-100 border border-green-200 text-gray-700 transition-all whitespace-nowrap"
+                  >
+                    <User className="h-4 w-4 text-green-600 mr-2" />
+                    <span className="text-sm font-medium">{user.email?.split('@')[0]}</span>
+                    <ChevronDown className="h-4 w-4 ml-1 text-gray-500" />
+                  </button>
+                  {userMenuOpen && (
                     <>
-                      <button
-                        onClick={() => navigate('/admin')}
-                        className="flex items-center px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all hover:scale-105"
-                      >
-                        <ShieldCheck className="h-5 w-5" />
-                        <span className="ml-2 text-sm font-medium">实名审核</span>
-                      </button>
-                      <button
-                        onClick={() => navigate('/admin/orders')}
-                        className="flex items-center px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all hover:scale-105"
-                      >
-                        <ClipboardList className="h-5 w-5" />
-                        <span className="ml-2 text-sm font-medium">订单管理</span>
-                      </button>
-                      <button
-                        onClick={() => navigate('/admin/rentals')}
-                        className="flex items-center px-4 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition-all hover:scale-105"
-                      >
-                        <Tractor className="h-5 w-5" />
-                        <span className="ml-2 text-sm font-medium">租赁管理</span>
-                      </button>
-                      <button
-                        onClick={() => navigate('/admin/repairs')}
-                        className="flex items-center px-4 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all hover:scale-105"
-                      >
-                        <Wrench className="h-5 w-5" />
-                        <span className="ml-2 text-sm font-medium">维修工单</span>
-                      </button>
+                      <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
+                      <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
+                        <div className="px-4 py-1 text-xs text-gray-400 font-medium">我的</div>
+                        <button onClick={() => { navigate('/orders'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-green-50">
+                          <Package className="h-4 w-4" /><span className="whitespace-nowrap">我的订单</span>
+                        </button>
+                        <button onClick={() => { navigate('/my-rentals'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-green-50">
+                          <Tractor className="h-4 w-4" /><span className="whitespace-nowrap">我的租赁</span>
+                        </button>
+                        <button onClick={() => { navigate('/favorites'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-green-50">
+                          <Heart className="h-4 w-4" /><span className="whitespace-nowrap">我的收藏</span>
+                        </button>
+                        <button onClick={() => { navigate('/cart'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-green-50">
+                          <ShoppingCart className="h-4 w-4" /><span className="whitespace-nowrap">购物车</span>
+                        </button>
+                        {isAdmin && (
+                          <>
+                            <div className="border-t border-gray-100 my-1" />
+                            <div className="px-4 py-1 text-xs text-gray-400 font-medium">管理后台</div>
+                            <button onClick={() => { navigate('/admin'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-amber-700 hover:bg-amber-50">
+                              <ShieldCheck className="h-4 w-4" /><span className="whitespace-nowrap">实名审核</span>
+                            </button>
+                            <button onClick={() => { navigate('/admin/orders'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50">
+                              <ClipboardList className="h-4 w-4" /><span className="whitespace-nowrap">订单管理</span>
+                            </button>
+                            <button onClick={() => { navigate('/admin/rentals'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-orange-700 hover:bg-orange-50">
+                              <Tractor className="h-4 w-4" /><span className="whitespace-nowrap">租赁管理</span>
+                            </button>
+                            <button onClick={() => { navigate('/admin/repairs'); setUserMenuOpen(false); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-rose-700 hover:bg-rose-50">
+                              <Wrench className="h-4 w-4" /><span className="whitespace-nowrap">维修工单</span>
+                            </button>
+                          </>
+                        )}
+                        <div className="border-t border-gray-100 my-1" />
+                        <button onClick={handleSignOut} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                          <LogOut className="h-4 w-4" /><span className="whitespace-nowrap">退出登录</span>
+                        </button>
+                      </div>
                     </>
                   )}
-                  <button
-                    onClick={() => navigate('/orders')}
-                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
-                  >
-                    <Package className="h-5 w-5" />
-                    <span className="ml-2 text-sm font-medium">我的订单</span>
-                  </button>
-                  <button
-                    onClick={() => navigate('/my-rentals')}
-                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
-                  >
-                    <Tractor className="h-5 w-5" />
-                    <span className="ml-2 text-sm font-medium">我的租赁</span>
-                  </button>
-                  <button
-                    onClick={() => navigate('/favorites')}
-                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
-                  >
-                    <Heart className="h-5 w-5" />
-                    <span className="ml-2 text-sm font-medium">我的收藏</span>
-                  </button>
-                  <button
-                    onClick={() => navigate('/cart')}
-                    className="flex items-center px-4 py-2 rounded-lg hover:bg-green-100 text-gray-700 transition-all hover:scale-105 relative"
-                  >
-                    <ShoppingCart className="h-5 w-5" />
-                    <span className="ml-2 text-sm font-medium">购物车</span>
-                  </button>
-                </>
-              )}
-              {user ? (
-                <>
-                  <div className="flex items-center px-3 py-2 bg-green-50 rounded-lg border border-green-200">
-                    <User className="h-4 w-4 text-green-600 mr-2" />
-                    <span className="text-sm text-gray-700 font-medium">{user.email?.split('@')[0]}</span>
-                  </div>
-                  <button
-                    onClick={handleSignOut}
-                    className="flex items-center px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all hover:scale-105"
-                  >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    退出
-                  </button>
-                </>
+                </div>
               ) : (
                 <button
                   onClick={() => navigate('/auth')}
-                  className="flex items-center px-5 py-2 rounded-lg gradient-blue text-white transition-all hover:scale-105 shadow-md"
+                  className="flex items-center px-5 py-2 rounded-lg gradient-blue text-white transition-all hover:scale-105 shadow-md whitespace-nowrap"
                 >
                   <User className="h-4 w-4 mr-2" />
                   登录/注册

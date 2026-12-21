@@ -98,7 +98,8 @@ export function MyRentals() {
         if (!cancelled) setRentals((data || []) as unknown as Rental[]);
       } catch (error) {
         if (!cancelled) {
-          toast.error('加载租赁记录失败：' + (error instanceof Error ? error.message : String(error)));
+          const msg = (error as { message?: string })?.message || (error instanceof Error ? error.message : String(error));
+          toast.error('加载租赁记录失败：' + msg);
         }
       } finally {
         if (!cancelled) setLoading(false);
