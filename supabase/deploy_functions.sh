@@ -55,18 +55,21 @@ fi
 # 从 .env 读取 anon / publishable key 用于部署后验证（不写入任何提交）
 ANON_KEY="$(grep -E '^VITE_SUPABASE_ANON_KEY=' .env 2>/dev/null | cut -d= -f2- | tr -d '\r' || true)"
 
+# CLI 3.x 用 --remote=<ref> 指定远端项目（旧版 --project-ref 已移除）
+# --yes 用于跳过 hosted changes 的交互确认，便于一次跑完
 echo "[1/4] 设置 Edge Function Secrets ..."
 supabase secrets set \
   ZHIPU_API_KEY="$ZHIPU_API_KEY" \
   JUHE_API_KEY="$JUHE_API_KEY" \
-  --project-ref "$PROJECT_REF"
+  --remote="$PROJECT_REF" --yes
 
+# --use-api 走服务端打包，不需要本地 Docker（ARM64 Windows 打不开 Docker Desktop）
 echo "[2/4] 部署 weather ..."
-supabase functions deploy weather --project-ref "$PROJECT_REF"
+supabase functions deploy weather --remote="$PROJECT_REF" --use-api --yes
 
 echo "[3/4] 部署 generate-pest-warning / generate-prescription ..."
-supabase functions deploy generate-pest-warning --project-ref "$PROJECT_REF"
-supabase functions deploy generate-prescription --project-ref "$PROJECT_REF"
+supabase functions deploy generate-pest-warning --remote="$PROJECT_REF" --use-api --yes
+supabase functions deploy generate-prescription --remote="$PROJECT_REF" --use-api --yes
 
 echo "[4/4] 验证（天气函数应返回真实天气数据）..."
 if [ -n "$ANON_KEY" ]; then
