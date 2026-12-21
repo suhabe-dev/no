@@ -54,26 +54,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string, phone?: string) => {
-    const { data, error } = await supabase.auth.signUp({
+    // public.users 档案由数据库触发器 on_auth_user_created_profile 自动创建
+    // （SECURITY DEFINER，绕过 RLS）。注册瞬间无 session，前端直接 INSERT 会被
+    // RLS 策略拒绝，所以这里只通过 options.data 传递元数据。
+    const { error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone || '',
+        },
+      },
     });
 
     if (error) throw error;
-
-    if (data.user) {
-      const { error: profileError } = await supabase.from('users').insert({
-        id: data.user.id,
-        email,
-        full_name: fullName,
-        phone,
-        user_type: 'farmer',
-      });
-
-      if (profileError) {
-        throw new Error('账号已创建，但用户信息保存失败：' + profileError.message);
-      }
-    }
   };
 
   const signIn = async (email: string, password: string) => {
