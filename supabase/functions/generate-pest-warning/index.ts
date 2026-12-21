@@ -139,7 +139,10 @@ ${weatherInfo}
     }
 
     const aiResponse = await zhipuResponse.json();
-    const aiContent = aiResponse.choices[0].message.content;
+    const aiContent = aiResponse.choices?.[0]?.message?.content;
+    if (!aiContent) {
+      throw new Error("AI 未返回有效内容，请重试");
+    }
 
     let pestWarningData;
     try {
@@ -196,7 +199,7 @@ ${weatherInfo}
   } catch (error) {
     console.error("Error:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
       {
         status: 500,
         headers: {
