@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -103,7 +104,7 @@ export function MaintenancePackages() {
         machineryInfo: '',
       });
     } catch (error: unknown) {
-      toast.error('预约失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('预约失败：' + (getErrorMessage(error)));
     }
   };
 

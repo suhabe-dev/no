@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -27,7 +28,7 @@ export function Auth() {
       }
       navigate('/');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '操作失败，请重试');
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

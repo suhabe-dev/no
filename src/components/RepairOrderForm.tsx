@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -121,7 +122,7 @@ export function RepairOrderForm({ onOrderCreated }: RepairOrderFormProps) {
         contactPhone: '',
       });
     } catch (error: unknown) {
-      toast.error('提交失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('提交失败：' + (getErrorMessage(error)));
     } finally {
       setLoading(false);
     }

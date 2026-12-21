@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -116,7 +117,7 @@ export function AgriculturalSupplies() {
       toast.success('已加入购物车');
     } catch (error: unknown) {
       console.error('Error adding to cart:', error);
-      toast.error('加入购物车失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('加入购物车失败：' + (getErrorMessage(error)));
     } finally {
       setAddingToCart(null);
     }

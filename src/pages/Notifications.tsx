@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -85,7 +86,7 @@ export function Notifications() {
       setItems((prev) => prev.map((x) => ({ ...x, is_read: true })));
       toast.success('已全部标记为已读');
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       toast.error('操作失败：' + message);
     } finally {
       setMarkingAll(false);

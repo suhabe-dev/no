@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -136,7 +137,7 @@ export function AdminRepairs() {
       toast.success('工单状态已更新');
       setOrders((prev) => prev.filter((o) => o.id !== id));
     } catch (error) {
-      toast.error('更新失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('更新失败：' + (getErrorMessage(error)));
     } finally {
       setProcessing(null);
     }

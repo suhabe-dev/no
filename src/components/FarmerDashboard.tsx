@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../contexts/ToastContext';
 import { TrendingUp, TrendingDown, Minus, BookOpen, Video, Radio, Eye, Plus, X, Package, Edit, Trash2 } from 'lucide-react';
@@ -173,7 +174,7 @@ export function FarmerDashboard() {
       });
       fetchData();
     } catch (error: unknown) {
-      toast.error('发布失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('发布失败：' + (getErrorMessage(error)));
     }
   };
 
@@ -186,7 +187,7 @@ export function FarmerDashboard() {
       toast.success('删除成功！');
       fetchData();
     } catch (error: unknown) {
-      toast.error('删除失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('删除失败：' + (getErrorMessage(error)));
     }
   };
 

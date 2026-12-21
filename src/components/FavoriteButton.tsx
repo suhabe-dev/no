@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import type { MouseEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -69,7 +70,7 @@ export function FavoriteButton({
       toast.success(data ? '已加入收藏' : '已取消收藏');
     } catch (error) {
       setFavorite(prev); // 回滚
-      toast.error('操作失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('操作失败：' + (getErrorMessage(error)));
     } finally {
       setBusy(false);
     }

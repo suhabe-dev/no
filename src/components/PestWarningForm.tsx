@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { AlertTriangle, Loader, Calendar, MapPin, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -81,7 +82,7 @@ export function PestWarningForm({ weather, onSuccess }: PestWarningFormProps) {
       setError(null);
       onSuccess();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '生成预警失败，请稍后重试');
+      setError(getErrorMessage(err));
     } finally {
       setGenerating(false);
     }

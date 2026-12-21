@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -122,7 +123,7 @@ export function Checkout() {
       navigate('/orders', { state: { newOrderId: data } });
     } catch (error: unknown) {
       // 数据库函数抛出的中文异常会原样返回，直接展示给用户
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       toast.error('下单失败：' + message);
     } finally {
       setSubmitting(false);

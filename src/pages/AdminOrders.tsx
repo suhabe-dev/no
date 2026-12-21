@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -125,7 +126,7 @@ export function AdminOrders() {
       setNoteDraft((prev) => ({ ...prev, [id]: '' }));
       fetchOrders();
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       toast.error('操作失败：' + message);
     } finally {
       setProcessing(null);

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -123,7 +124,7 @@ export function Orders() {
       toast.success('订单已取消，占用的库存已退回');
       fetchOrders();
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       toast.error('取消失败：' + message);
     } finally {
       setProcessing(null);
@@ -138,7 +139,7 @@ export function Orders() {
       toast.success('已确认收货，订单完成');
       fetchOrders();
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       toast.error('操作失败：' + message);
     } finally {
       setProcessing(null);
@@ -166,7 +167,7 @@ export function Orders() {
       setReviewedKeys((prev) => new Set(prev).add(`${reviewTarget.orderId}:${reviewTarget.productId}`));
       setReviewTarget(null);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       toast.error('提交失败：' + message);
     } finally {
       setSubmittingReview(false);

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getErrorMessage } from '../lib/error';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -98,7 +99,7 @@ export function MyRentals() {
         if (!cancelled) setRentals((data || []) as unknown as Rental[]);
       } catch (error) {
         if (!cancelled) {
-          const msg = (error as { message?: string })?.message || (error instanceof Error ? error.message : String(error));
+          const msg = getErrorMessage(error);
           toast.error('加载租赁记录失败：' + msg);
         }
       } finally {
@@ -120,7 +121,7 @@ export function MyRentals() {
         r.id === id ? { ...r, status: 'cancelled', cancelled_at: new Date().toISOString() } : r
       ));
     } catch (error) {
-      toast.error('取消失败：' + (error instanceof Error ? error.message : String(error)));
+      toast.error('取消失败：' + (getErrorMessage(error)));
     } finally {
       setProcessing(null);
     }
