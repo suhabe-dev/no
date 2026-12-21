@@ -37,7 +37,18 @@ if ! command -v supabase >/dev/null 2>&1; then
   exit 1
 fi
 
-: "${SUPABASE_ACCESS_TOKEN:?[×] 缺少 SUPABASE_ACCESS_TOKEN，见脚本顶部说明}"
+# 认证支持两种方式：
+#   1) .deploy.env 里提供 sbp_ 开头的 Personal Access Token（推荐，全自动）
+#   2) 已执行过 supabase login（浏览器授权），此时忽略非 sbp_ 的值，用 CLI 登录态
+# 注意：sb_secret_ / sb_publishable_ 是项目级 key，不能用于 Management API 部署。
+if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] && [[ "$SUPABASE_ACCESS_TOKEN" == sbp_* ]]; then
+  export SUPABASE_ACCESS_TOKEN
+  echo "[i] 使用 Personal Access Token 认证"
+else
+  unset SUPABASE_ACCESS_TOKEN
+  echo "[i] 未检测到 sbp_ token，改用 supabase login 的本地登录态"
+fi
+
 : "${ZHIPU_API_KEY:?[×] 缺少 ZHIPU_API_KEY（智谱开放平台 open.bigmodel.cn）}"
 : "${JUHE_API_KEY:?[×] 缺少 JUHE_API_KEY（聚合数据 dashboard.juhe.cn）}"
 
